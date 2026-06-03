@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Học viên - Đăng ký luận án</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/student.css}">
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2 px-0 sidebar">
+                <div class="user-info">
+                    <div class="user-avatar"><i class="fas fa-user-graduate"></i></div>
+                    <div class="user-name" th:text="${student != null ? student.fullName : 'Học viên'}"></div>
+                    <div class="user-role">Học viên - NCS</div>
+                </div>
+                <div class="nav-menu">
+                    <div class="nav-item active"><i class="fas fa-file-alt"></i> Đăng ký luận án</div>
+                    <div class="nav-item"><i class="fas fa-list"></i> Danh sách đề nghị</div>
+                    <div class="nav-item"><i class="fas fa-calendar-alt"></i> Lịch bảo vệ</div>
+                    <div class="nav-item"><i class="fas fa-user"></i> Thông tin cá nhân</div>
+                    <div class="nav-item"><i class="fas fa-sign-out-alt"></i> Đăng xuất</div>
+                </div>
+            </div>
+            
+            <!-- Main Content -->
+            <div class="col-md-9 col-lg-10 main-content">
+                <div class="page-header"><h2><i class="fas fa-file-alt"></i> Đăng ký luận án</h2></div>
+                
+                <div class="alert alert-success" id="successAlert" style="display:none;">
+                    <i class="fas fa-check-circle"></i> Gửi đề nghị thành công!
+                </div>
+                
+                <form th:action="@{/student/submit-proposal}" method="post" id="thesisForm">
+                    <div class="form-card-header"><i class="fas fa-pen"></i> Giấy đề nghị - Đăng ký luận án</div>
+                    <div class="form-card-body">
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="form-group">
+                                    <label>Loại đề tài <span class="required">*</span></label>
+                                    <select class="form-select" name="loaiDeTai" required>
+                                        <option value="">Chọn loại đề tài</option>
+                                        <option value="Nghiên cứu cơ bản">Nghiên cứu cơ bản</option>
+                                        <option value="Nghiên cứu ứng dụng">Nghiên cứu ứng dụng</option>
+                                        <option value="Nghiên cứu lâm sàng">Nghiên cứu lâm sàng</option>
+                                        <option value="Nghiên cứu thực nghiệm">Nghiên cứu thực nghiệm</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="form-group">
+                                    <label>Tên đề tài <span class="required">*</span></label>
+                                    <input type="text" class="form-control" name="tenDeTai" required>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label>Giảng viên hướng dẫn</label>
+                                    <select class="form-select" name="giangVien">
+                                        <option value="">-- Chọn giảng viên hướng dẫn --</option>
+                                        <option th:each="lecturer : ${lecturers}" 
+                                                th:value="${lecturer.fullName}" 
+                                                th:text="${lecturer.fullName + ' - ' + lecturer.academicRank}">
+                                        </option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label>Khoa/Phòng</label>
+                                    <select class="form-select" name="khoaPhong">
+                                        <option value="Khoa Nhi">Khoa Nhi</option>
+                                        <option value="Khoa Nội">Khoa Nội</option>
+                                        <option value="Khoa Ngoại">Khoa Ngoại</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label>Địa điểm NC</label>
+                                    <select class="form-select" name="diaDiem">
+                                        <option value="Tại bệnh viện">Tại bệnh viện</option>
+                                        <option value="Phòng thí nghiệm">Phòng thí nghiệm</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label>Đối tượng</label>
+                                    <select class="form-select" name="doiTuong">
+                                        <option value="Trẻ em">Trẻ em</option>
+                                        <option value="Người lớn">Người lớn</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label>Thời gian bắt đầu</label>
+                                    <input type="date" class="form-control" name="tgBatDau" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label>Thời gian kết thúc</label>
+                                    <input type="date" class="form-control" name="tgKetThuc" required>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="form-group">
+                                    <label>Phương pháp NC</label>
+                                    <select class="form-select" name="ppNghienCuu">
+                                        <option value="Mô tả cắt ngang">Mô tả cắt ngang</option>
+                                        <option value="Nghiên cứu đoàn hệ">Nghiên cứu đoàn hệ</option>
+                                        <option value="Thử nghiệm lâm sàng">Thử nghiệm lâm sàng</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="form-group">
+                                    <label>Mô tả chi tiết</label>
+                                    <textarea class="form-control" name="moTa" rows="4"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn-submit">
+                            <i class="fas fa-paper-plane"></i> Gửi đề nghị
+                        </button>
+                        <button type="button" class="btn-reset" onclick="this.form.reset()">
+                            <i class="fas fa-undo-alt"></i> Nhập lại
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <table>
+        <thead>
+            <tr><th>ID</th><th>Tên đề tài</th><th>Trạng thái</th><th>Ngày gửi</th></tr>
+        </thead>
+        <tbody>
+            <tr th:each="p : ${myProposals}">
+                <td th:text="${p.proposalID}"></td>
+                <td th:text="${p.title}"></td>
+                <td th:text="${p.proposalStatus}"></td>
+                <td th:text="${p.submittedAt}"></td>
+            </tr>
+        </tbody>
+    </table>
+    <script>
+        document.getElementById('thesisForm').addEventListener('submit', function(e) {
+            console.log("Đang gửi form đăng ký luận án...");
+        });
+    </script>
+</body>
+</html>

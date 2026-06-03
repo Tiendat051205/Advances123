@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý giấy đề nghị</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background: #f4f7fb;
+            color: #1f2937;
+            font-family: Arial, sans-serif;
+        }
+
+        .admin-shell {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 28px 16px 44px;
+        }
+
+        .topbar {
+            align-items: center;
+            display: flex;
+            gap: 16px;
+            justify-content: space-between;
+            margin-bottom: 22px;
+        }
+
+        .topbar h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .panel {
+            background: #ffffff;
+            border: 1px solid #dce3ed;
+            border-radius: 8px;
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.06);
+            padding: 22px;
+        }
+
+        .table td,
+        .table th {
+            vertical-align: middle;
+        }
+
+        .badge-soft {
+            border-radius: 999px;
+            display: inline-flex;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 7px 10px;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-approved {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-rejected {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status-received {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .status-not-received {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        .detail-grid {
+            display: grid;
+            gap: 12px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .detail-item {
+            border-bottom: 1px solid #edf2f7;
+            padding-bottom: 10px;
+        }
+
+        .detail-label {
+            color: #64748b;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .detail-value {
+            margin-top: 4px;
+        }
+
+        @media (max-width: 768px) {
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .detail-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<main class="admin-shell">
+    <div class="topbar">
+        <div>
+            <h1>Quản lý giấy đề nghị</h1>
+            <div class="text-muted">Theo dõi duyệt của giảng viên và cập nhật tiếp nhận bản gốc.</div>
+        </div>
+        <div class="d-flex gap-2">
+            <a class="btn btn-outline-primary" th:href="@{/admin/users}">
+                <i class="fa-solid fa-users-gear"></i>
+                Quản lý tài khoản
+            </a>
+            <a class="btn btn-outline-secondary" th:href="@{/}">
+                <i class="fa-solid fa-house"></i>
+                Trang chủ
+            </a>
+        </div>
+    </div>
+
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+    <section class="panel">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                <tr>
+                    <th>Mã giấy</th>
+                    <th>Học viên</th>
+                    <th>Tên đề tài</th>
+                    <th>Giảng viên</th>
+                    <th>Trạng thái giảng viên</th>
+                    <th>Bản gốc</th>
+                    <th>Ngày gửi</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="proposal : ${proposals}">
+                    <td>
+                        <strong th:text="${proposal.proposalID}"></strong>
+                    </td>
+                    <td th:text="${proposal.student != null ? proposal.student.fullName : '-'}"></td>
+                    <td style="min-width: 260px;" th:text="${proposal.title}"></td>
+                    <td th:text="${proposal.lecturer != null ? proposal.lecturer.fullName : '-'}"></td>
+                    <td>
+                        <span th:if="${proposal.proposalStatus == null || proposal.proposalStatus.name() == 'Pending'}"
+                              class="badge-soft status-pending">Đã nộp / chờ duyệt</span>
+                        <span th:if="${proposal.proposalStatus != null && proposal.proposalStatus.name() == 'Approved'}"
+                              class="badge-soft status-approved">Giảng viên chấp nhận</span>
+                        <span th:if="${proposal.proposalStatus != null && proposal.proposalStatus.name() == 'Rejected'}"
+                              class="badge-soft status-rejected">Giảng viên từ chối</span>
+                    </td>
+                    <td>
+                        <span th:if="${proposal.originalDocumentStatus != null && proposal.originalDocumentStatus.name() == 'Received'}"
+                              class="badge-soft status-received">Đã tiếp nhận bản gốc</span>
+                        <span th:unless="${proposal.originalDocumentStatus != null && proposal.originalDocumentStatus.name() == 'Received'}"
+                              class="badge-soft status-not-received">Chưa tiếp nhận bản gốc</span>
+                    </td>
+                    <td th:text="${proposal.submittedAt == null ? '-' : #temporals.format(proposal.submittedAt, 'dd/MM/yyyy HH:mm')}"></td>
+                    <td class="text-end">
+                        <div class="d-flex justify-content-end gap-2">
+                            <button class="btn btn-sm btn-outline-secondary" type="button"
+                                    data-bs-toggle="modal"
+                                    th:attr="data-bs-target='#proposalDetail' + ${proposal.proposalID}">
+                                <i class="fa-solid fa-eye"></i>
+                                Chi tiết
+                            </button>
+                            <form th:action="@{/admin/proposals/original-status}" method="post" class="d-flex gap-2">
+                                <input type="hidden" name="proposalID" th:value="${proposal.proposalID}">
+                                <select class="form-select form-select-sm" name="originalDocumentStatus">
+                                    <option value="NotReceived"
+                                            th:selected="${proposal.originalDocumentStatus == null || proposal.originalDocumentStatus.name() == 'NotReceived'}">
+                                        Chưa tiếp nhận bản gốc
+                                    </option>
+                                    <option value="Received"
+                                            th:selected="${proposal.originalDocumentStatus != null && proposal.originalDocumentStatus.name() == 'Received'}">
+                                        Đã tiếp nhận bản gốc
+                                    </option>
+                                </select>
+                                <button class="btn btn-sm btn-primary" type="submit">
+                                    <i class="fa-solid fa-floppy-disk"></i>
+                                    Lưu
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(proposals)}">
+                    <td colspan="8" class="text-center text-muted py-4">Chưa có giấy đề nghị nào.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <div th:each="proposal : ${proposals}" class="modal fade"
+         th:id="'proposalDetail' + ${proposal.proposalID}" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fa-solid fa-file-lines"></i>
+                        Chi tiết giấy đề nghị
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="detail-grid">
+                        <div class="detail-item">
+                            <div class="detail-label">Mã giấy</div>
+                            <div class="detail-value" th:text="${proposal.proposalID}"></div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Ngày gửi</div>
+                            <div class="detail-value" th:text="${proposal.submittedAt == null ? '-' : #temporals.format(proposal.submittedAt, 'dd/MM/yyyy HH:mm')}"></div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Học viên</div>
+                            <div class="detail-value" th:text="${proposal.student != null ? proposal.student.fullName : '-'}"></div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Giảng viên hướng dẫn</div>
+                            <div class="detail-value" th:text="${proposal.lecturer != null ? proposal.lecturer.fullName : '-'}"></div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Tên đề tài</div>
+                            <div class="detail-value" th:text="${proposal.title}"></div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Loại đề tài</div>
+                            <div class="detail-value" th:text="${proposal.researchType}"></div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Khoa/Phòng</div>
+                            <div class="detail-value" th:text="${proposal.facultyDepartment}"></div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Địa điểm nghiên cứu</div>
+                            <div class="detail-value" th:text="${proposal.researchLocation}"></div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Đối tượng</div>
+                            <div class="detail-value" th:text="${proposal.targetGroup}"></div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Phương pháp nghiên cứu</div>
+                            <div class="detail-value" th:text="${proposal.researchMethod}"></div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Thời gian bắt đầu</div>
+                            <div class="detail-value" th:text="${proposal.startDate == null ? '-' : #temporals.format(proposal.startDate, 'dd/MM/yyyy')}"></div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Thời gian kết thúc</div>
+                            <div class="detail-value" th:text="${proposal.endDate == null ? '-' : #temporals.format(proposal.endDate, 'dd/MM/yyyy')}"></div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Trạng thái giảng viên</div>
+                            <div class="detail-value">
+                                <span th:if="${proposal.proposalStatus == null || proposal.proposalStatus.name() == 'Pending'}"
+                                      class="badge-soft status-pending">Đã nộp / chờ duyệt</span>
+                                <span th:if="${proposal.proposalStatus != null && proposal.proposalStatus.name() == 'Approved'}"
+                                      class="badge-soft status-approved">Giảng viên chấp nhận</span>
+                                <span th:if="${proposal.proposalStatus != null && proposal.proposalStatus.name() == 'Rejected'}"
+                                      class="badge-soft status-rejected">Giảng viên từ chối</span>
+                            </div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Trạng thái bản gốc</div>
+                            <div class="detail-value">
+                                <span th:if="${proposal.originalDocumentStatus != null && proposal.originalDocumentStatus.name() == 'Received'}"
+                                      class="badge-soft status-received">Đã tiếp nhận bản gốc</span>
+                                <span th:unless="${proposal.originalDocumentStatus != null && proposal.originalDocumentStatus.name() == 'Received'}"
+                                      class="badge-soft status-not-received">Chưa tiếp nhận bản gốc</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <div class="detail-label">Mô tả chi tiết</div>
+                        <div class="border rounded p-3 mt-2 bg-light" th:text="${#strings.isEmpty(proposal.objective) ? 'Không có mô tả.' : proposal.objective}"></div>
+                    </div>
+
+                    <div class="mt-4" th:if="${!#strings.isEmpty(proposal.reviewNote)}">
+                        <div class="detail-label">Ghi chú xét duyệt</div>
+                        <div class="border rounded p-3 mt-2 bg-light" th:text="${proposal.reviewNote}"></div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

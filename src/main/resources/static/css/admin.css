@@ -1,0 +1,214 @@
+body {
+    background: #eef3f8;
+    color: #1f2937;
+    font-family: Arial, sans-serif;
+}
+
+.admin-shell {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 28px 18px 48px;
+}
+
+.topbar {
+    align-items: center;
+    display: flex;
+    gap: 18px;
+    justify-content: space-between;
+    margin-bottom: 22px;
+}
+
+.topbar h1 {
+    color: #0f4c81;
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: 0;
+    margin: 0;
+}
+
+.topbar .text-muted {
+    color: #526174 !important;
+    margin-top: 4px;
+}
+
+.panel {
+    background: #ffffff;
+    border: 1px solid #d6e1ec;
+    border-radius: 8px;
+    box-shadow: 0 14px 32px rgba(15, 23, 42, 0.08);
+    margin-bottom: 22px;
+    padding: 22px;
+}
+
+.panel-title {
+    align-items: center;
+    color: #0f4c81;
+    display: flex;
+    gap: 10px;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 18px;
+}
+
+.btn {
+    border-radius: 6px;
+    font-weight: 600;
+}
+
+.btn-primary {
+    background: #0b8ec2;
+    border-color: #0b8ec2;
+}
+
+.btn-primary:hover {
+    background: #0874a1;
+    border-color: #0874a1;
+}
+
+.btn-outline-primary {
+    border-color: #0b8ec2;
+    color: #0b70a0;
+}
+
+.btn-outline-primary:hover {
+    background: #0b8ec2;
+    border-color: #0b8ec2;
+}
+
+.form-control,
+.form-select {
+    border-color: #ccd8e5;
+    border-radius: 6px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #0b8ec2;
+    box-shadow: 0 0 0 0.18rem rgba(11, 142, 194, 0.18);
+}
+
+.table {
+    margin-bottom: 0;
+}
+
+.table thead th {
+    background: #f3f8fc;
+    border-bottom: 1px solid #d6e1ec;
+    color: #27384b;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.table td,
+.table th {
+    vertical-align: middle;
+}
+
+.table tbody tr:hover {
+    background: #f8fbfe;
+}
+
+.badge-role,
+.badge-soft {
+    border-radius: 999px;
+    display: inline-flex;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.2;
+    padding: 7px 10px;
+}
+
+.badge-role {
+    text-transform: uppercase;
+}
+
+.badge-student,
+.status-received {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.badge-lecturer,
+.status-approved {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.badge-admin,
+.status-rejected {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.status-pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.status-not-received {
+    background: #e5e7eb;
+    color: #374151;
+}
+
+.role-section {
+    display: none;
+}
+
+.role-section.active {
+    display: block;
+}
+
+.detail-grid {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.detail-item {
+    border-bottom: 1px solid #edf2f7;
+    padding-bottom: 10px;
+}
+
+.detail-label {
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.detail-value {
+    margin-top: 4px;
+}
+
+.modal-header {
+    background: #0f4c81;
+    color: #ffffff;
+}
+
+.modal-header .btn-close {
+    filter: invert(1);
+}
+
+@media (max-width: 768px) {
+    .admin-shell {
+        padding: 18px 12px 36px;
+    }
+
+    .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .topbar > .d-flex {
+        flex-wrap: wrap;
+    }
+
+    .panel {
+        padding: 16px;
+    }
+
+    .detail-grid {
+        grid-template-columns: 1fr;
+    }
+}
