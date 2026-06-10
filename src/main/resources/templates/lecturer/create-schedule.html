@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Tạo lịch bảo vệ</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #74ebd5, #9face6);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            width: 420px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        label {
+            font-weight: bold;
+            font-size: 14px;
+            display: block;
+            margin-top: 10px;
+            margin-bottom: 5px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #6c63ff;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 20px;
+            background: #6c63ff;
+            border: none;
+            color: white;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #5146d8;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="card">
+
+    <h2>Đăng ký lịch bảo vệ</h2>
+    <div th:if="${param.success}" class="success-message">
+        ✅ Đăng ký lịch bảo vệ thành công!
+    </div>
+
+    <form th:action="@{/lecturer/schedule/create}" method="post">
+
+        <label>Ngày bảo vệ</label>
+        <input type="date" name="defenseDate" required>
+
+        <label>Giờ bắt đầu</label>
+        <input type="time" name="startTime" required>
+
+        <label>Giờ kết thúc</label>
+        <input type="time" name="endTime" required>
+
+        <label>Phòng</label>
+        <input type="text" name="room" required>
+
+        <label>Số sinh viên tối đa</label>
+        <input type="number" name="maxStudents" required>
+
+        <button type="submit">Tạo lịch</button>
+
+    </form>
+
+</div>
+
+</body>
+</html>

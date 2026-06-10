@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Danh sách lịch bảo vệ</title>
+
+    <style>
+
+        body{
+            font-family: Arial, sans-serif;
+            background:#f4f6f9;
+            padding:30px;
+        }
+
+        .container{
+            max-width:1000px;
+            margin:auto;
+        }
+
+        h2{
+            text-align:center;
+        }
+
+        .success{
+            background:#d4edda;
+            color:#155724;
+            padding:12px;
+            border-radius:8px;
+            margin-bottom:20px;
+        }
+
+        table{
+            width:100%;
+            border-collapse:collapse;
+            background:white;
+        }
+
+        th,td{
+            border:1px solid #ddd;
+            padding:12px;
+            text-align:center;
+        }
+
+        th{
+            background:#6c63ff;
+            color:white;
+        }
+
+        .btn{
+            display:inline-block;
+            margin-top:20px;
+            padding:10px 15px;
+            background:#6c63ff;
+            color:white;
+            text-decoration:none;
+            border-radius:8px;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <h2>Danh sách lịch bảo vệ</h2>
+
+    <div class="success" th:text="${message}"></div>
+
+    <table>
+
+        <tr>
+            <th>ID</th>
+            <th>Ngày</th>
+            <th>Bắt đầu</th>
+            <th>Kết thúc</th>
+            <th>Phòng</th>
+            <th>Tối đa</th>
+            <th>Đã đăng ký</th>
+            <th>Trạng thái</th>
+        </tr>
+
+        <tr th:each="s : ${schedules}">
+
+            <td th:text="${s.scheduleId}"></td>
+
+            <td th:text="${s.defenseDate}"></td>
+
+            <td th:text="${s.startTime}"></td>
+
+            <td th:text="${s.endTime}"></td>
+
+            <td th:text="${s.room}"></td>
+
+            <td th:text="${s.maxStudents}"></td>
+
+            <td th:text="${s.currentStudents}"></td>
+
+            <td th:text="${s.status}"></td>
+
+        </tr>
+
+    </table>
+
+    <div class="button-group">
+
+        <a class="btn"
+           href="/lecturer/schedule/create">
+            + Tạo lịch mới
+        </a>
+
+        <a class="btn home-btn"
+           href="/lecturer/page">
+            🏠 Trang chủ
+        </a>
+
+    </div>
+
+</div>
+
+</body>
+</html>
