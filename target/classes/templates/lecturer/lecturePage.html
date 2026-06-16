@@ -20,6 +20,9 @@
                 </div>
                 <div class="nav-menu">
                     <div class="nav-item active"><i class="fas fa-list"></i> Quản lý luận án</div>
+                    <div class="nav-item" data-page="thesis">
+                        <i class="fas fa-file-pdf"></i> Luận văn học viên
+                    </div>
                     <div class="nav-item"><i class="fas fa-calendar-alt"></i> Lịch hướng dẫn</div>
                     <div class="nav-item"><i class="fas fa-user"></i> Thông tin cá nhân</div>
                     <div class="nav-item"><i class="fas fa-sign-out-alt"></i> Đăng xuất</div>
@@ -127,7 +130,38 @@
             modal.show();
         }
     </script>
-    
+    <script>
+        // ========== XỬ LÝ CLICK MENU ==========
+        document.querySelectorAll('.nav-item').forEach(function(item) {
+            item.addEventListener('click', function() {
+                const text = this.innerText.trim();
+                
+                // Chuyển trang khi click vào "Luận văn học viên"
+                if (text === 'Luận văn học viên') {
+                    window.location.href = '/lecturer/thesis-list';
+                }
+                // Chuyển trang khi click vào "Quản lý luận án"
+                else if (text === 'Quản lý luận án') {
+                    window.location.href = '/lecturer/lecturePage';
+                }
+                // Đăng xuất
+                else if (text === 'Đăng xuất') {
+                    if (confirm('Bạn có chắc chắn muốn đăng xuất?')) {
+                        window.location.href = '/logout';
+                    }
+                }
+                // Các menu khác (có thể thêm sau)
+                else if (text === 'Lịch hướng dẫn') {
+                    // window.location.href = '/lecturer/schedule';
+                    alert('Chức năng đang phát triển!');
+                }
+                else if (text === 'Thông tin cá nhân') {
+                    // window.location.href = '/lecturer/profile';
+                    alert('Chức năng đang phát triển!');
+                }
+            });
+        });
+    </script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

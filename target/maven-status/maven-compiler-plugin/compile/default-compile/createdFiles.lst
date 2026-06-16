@@ -3,6 +3,7 @@ com/hospital/thesis/service/UserService.class
 com/hospital/thesis/entity/ResearchProposal.class
 com/hospital/thesis/entity/Student.class
 com/hospital/thesis/Repository/StudentRepository.class
+com/hospital/thesis/Repository/ThesisDocumentRepository.class
 com/hospital/thesis/Repository/ResearchProposalRepository.class
 com/hospital/thesis/Repository/AdminDepartmentRepository.class
 com/hospital/thesis/entity/ResearchProposal$ProposalStatus.class
@@ -10,6 +11,7 @@ com/hospital/thesis/controller/AuthController.class
 com/hospital/thesis/Repository/UserRepository.class
 com/hospital/thesis/controller/StudentController.class
 com/hospital/thesis/controller/AuthController$1.class
+com/hospital/thesis/controller/LecturerThesisController.class
 com/hospital/thesis/controller/ResearchProposalController.class
 com/hospital/thesis/entity/Lecturer.class
 com/hospital/thesis/controller/LecturerController.class
@@ -18,3 +20,6 @@ com/hospital/thesis/controller/HomeController.class
 com/hospital/thesis/Repository/LecturerRepository.class
 com/hospital/thesis/entity/User$Role.class
 com/hospital/thesis/entity/AdminDepartment.class
+com/hospital/thesis/controller/ThesisDocumentController.class
+com/hospital/thesis/entity/ThesisDocument.class
+com/hospital/thesis/service/FileStorageService.class
