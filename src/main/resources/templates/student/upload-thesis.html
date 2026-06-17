@@ -1,0 +1,51 @@
+<!-- student/upload-thesis.html -->
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Nộp luận văn</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container mt-5">
+        <h2><i class="fas fa-upload"></i> Nộp luận văn</h2>
+        
+        <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+        
+        <form th:action="@{/student/upload-thesis}" method="post" enctype="multipart/form-data">
+            <div class="mb-3">
+                <label>Chọn đề tài luận án:</label>
+                <select name="proposalId" class="form-select" required>
+                    <option value="">-- Chọn đề tài đã được duyệt --</option>
+                    <option th:each="p : ${proposals}" 
+                            th:value="${p.proposalID}" 
+                            th:text="${p.title + ' (GVHD: ' + p.lecturer.fullName + ')'}">
+                    </option>
+                </select>
+                <small class="text-muted">Chỉ hiển thị các đề tài đã được giảng viên duyệt</small>
+            </div>
+            
+            <div class="mb-3">
+                <label>File luận văn (PDF):</label>
+                <input type="file" name="file" class="form-control" accept=".pdf" required>
+            </div>
+            
+            <div class="mb-3">
+                <label>Ghi chú (nếu có):</label>
+                <textarea name="notes" class="form-control" rows="3"></textarea>
+            </div>
+            
+            <div class="mb-3">
+                <div class="form-check">
+                    <input type="checkbox" name="isFinal" value="true" class="form-check-input" id="isFinal">
+                    <label class="form-check-label" for="isFinal">Đây là bản chính thức (không thể sửa sau)</label>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn btn-primary">Nộp luận văn</button>
+            <a th:href="@{/student/page}" class="btn btn-secondary">Quay lại</a>
+        </form>
+    </div>
+</body>
+</html>

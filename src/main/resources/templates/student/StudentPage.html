@@ -20,6 +20,7 @@
                 </div>
                 <div class="nav-menu">
                     <div class="nav-item active"><i class="fas fa-file-alt"></i> Đăng ký luận án</div>
+                    <div class="nav-item"><i class="fas fa-upload"></i> Nộp luận văn</div>  
                     <div class="nav-item"><i class="fas fa-list"></i> Danh sách đề nghị</div>
                     <div class="nav-item"><i class="fas fa-calendar-alt"></i> Lịch bảo vệ</div>
                     <div class="nav-item"><i class="fas fa-user"></i> Thông tin cá nhân</div>
@@ -173,6 +174,16 @@
         document.getElementById('thesisForm').addEventListener('submit', function(e) {
             console.log("Đang gửi form đăng ký luận án...");
         });
+        // Trong script, thêm sự kiện click cho nút "Nộp luận văn"
+        document.querySelectorAll('.nav-item').forEach((item, index) => {
+            item.addEventListener('click', function() {
+                const text = this.innerText.trim();
+                if (text === 'Nộp luận văn') {
+                    window.location.href = '/student/upload-thesis';
+        }
+        // ... các điều hướng khác
+    });
+});
     </script>
 </body>
 </html>

@@ -141,7 +141,6 @@
             <table class="table table-hover align-middle">
                 <thead>
                 <tr>
-                    <th>Mã giấy</th>
                     <th>Học viên</th>
                     <th>Tên đề tài</th>
                     <th>Giảng viên</th>
@@ -153,9 +152,6 @@
                 </thead>
                 <tbody>
                 <tr th:each="proposal : ${proposals}">
-                    <td>
-                        <strong th:text="${proposal.proposalID}"></strong>
-                    </td>
                     <td th:text="${proposal.student != null ? proposal.student.fullName : '-'}"></td>
                     <td style="min-width: 260px;" th:text="${proposal.title}"></td>
                     <td th:text="${proposal.lecturer != null ? proposal.lecturer.fullName : '-'}"></td>
@@ -203,7 +199,7 @@
                     </td>
                 </tr>
                 <tr th:if="${#lists.isEmpty(proposals)}">
-                    <td colspan="8" class="text-center text-muted py-4">Chưa có giấy đề nghị nào.</td>
+                    <td colspan="7" class="text-center text-muted py-4">Chưa có giấy đề nghị nào.</td>
                 </tr>
                 </tbody>
             </table>
@@ -223,10 +219,6 @@
                 </div>
                 <div class="modal-body">
                     <div class="detail-grid">
-                        <div class="detail-item">
-                            <div class="detail-label">Mã giấy</div>
-                            <div class="detail-value" th:text="${proposal.proposalID}"></div>
-                        </div>
                         <div class="detail-item">
                             <div class="detail-label">Ngày gửi</div>
                             <div class="detail-value" th:text="${proposal.submittedAt == null ? '-' : #temporals.format(proposal.submittedAt, 'dd/MM/yyyy HH:mm')}"></div>

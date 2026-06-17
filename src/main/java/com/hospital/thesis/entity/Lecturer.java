@@ -3,31 +3,31 @@ package com.hospital.thesis.entity;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "lecturer")  // ← Đổi từ "Lecturer" thành "lecturer"
+@Table(name = "lecturer")  
 public class Lecturer {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "lecturer_id")   // ← Đổi từ "LecturerID" thành "lecturer_id"
+    @Column(name = "lecturer_id")  
     private Integer lecturerID;
 
     @OneToOne
-    @JoinColumn(name = "user_id")   // ← Đổi từ "UserID" thành "user_id"
+    @JoinColumn(name = "user_id")   
     private User user;
 
-    @Column(name = "full_name")     // ← Đổi từ "FullName" thành "full_name"
+    @Column(name = "full_name")   
     private String fullName;
 
     @Column(name = "email")
     private String email;
 
-    @Column(name = "academic_rank") // ← Đổi từ "AcademicRank" thành "academic_rank"
+    @Column(name = "academic_rank")
     private String academicRank;
 
     @Column(name = "department")
     private String department;
 
-    @Column(name = "phone_number")  // ← Đổi từ "PhoneNumber" thành "phone_number"
+    @Column(name = "phone_number")  
     private String phoneNumber;
 
     @Column(name = "specialization")
