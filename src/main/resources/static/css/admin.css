@@ -1,154 +1,224 @@
 body {
-    background: #eef3f8;
+    background: #f4f7fa;
     color: #1f2937;
     font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden; /* Tránh tràn ngang trên màn hình PC */
 }
 
-.admin-shell {
-    max-width: 1280px;
-    margin: 0 auto;
-    padding: 28px 18px 48px;
-}
-
-.topbar {
-    align-items: center;
+/* Khung layout chính chia 2 cột cố định */
+.admin-container {
     display: flex;
-    gap: 18px;
-    justify-content: space-between;
-    margin-bottom: 22px;
+    min-height: 100vh;
+    width: 100vw;
+}
+
+/* Thanh Menu bên trái (Sidebar) - Giữ kích thước cố định 280px */
+.admin-sidebar {
+    background: #0f4c81; 
+    color: #ffffff;
+    flex-shrink: 0;
+    position: fixed;
+    height: 100vh;
+    width: 280px;
+    z-index: 1000;
+    box-shadow: 4px 0 15px rgba(15, 23, 42, 0.08);
+}
+
+/* Khối thông tin tổ chức & Avatar */
+.sidebar-profile {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 28px 24px;
+    text-align: center;
+}
+
+.avatar-wrapper {
+    background: rgba(255, 255, 255, 0.08);
+    border: 2px solid #d4af37; /* Viền vàng ánh kim */
+    border-radius: 50%;
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 75px;
+    width: 75px;
+    margin-bottom: 14px;
+    font-size: 36px;
+}
+
+.profile-info .dept-name {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0;
+    color: #ffffff;
+    letter-spacing: 0.5px;
+}
+
+.profile-info .role-tag {
+    color: #d4af37; 
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-top: 6px;
+    display: block;
+}
+
+/* Danh sách chức năng menu điều hướng */
+.sidebar-menu {
+    list-style: none;
+    margin: 0;
+    padding: 20px 0;
+}
+
+.sidebar-menu li {
+    padding: 4px 16px;
+}
+
+.sidebar-menu a {
+    align-items: center;
+    border-radius: 6px;
+    color: rgba(255, 255, 255, 0.75);
+    display: flex;
+    gap: 14px;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 12px 18px;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.sidebar-menu a i {
+    font-size: 16px;
+    width: 20px;
+    text-align: center;
+}
+
+/* Trạng thái Hover và trạng thái đang active */
+.sidebar-menu a:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: #ffffff;
+}
+
+.sidebar-menu li.active a {
+    background: #d4af37; /* Nền màu Vàng Kim */
+    color: #0f4c81;    /* Chữ đổi sang Xanh Than để tăng độ tương phản rõ ràng */
+}
+
+/* Vùng hiển thị nội dung lớn bên tay phải */
+.admin-main {
+    flex-grow: 1;
+    margin-left: 280px; /* Luôn giữ khoảng trống 280px cố định cho menu */
+    padding: 32px 40px;
+    width: calc(100% - 280px);
+    background: #f8fafc;
+}
+
+/* Cấu trúc tiêu đề trang nội dung */
+.topbar {
+    margin-bottom: 28px;
 }
 
 .topbar h1 {
     color: #0f4c81;
-    font-size: 30px;
+    font-size: 28px;
     font-weight: 700;
-    letter-spacing: 0;
-    margin: 0;
+    margin: 0 0 6px 0;
 }
 
 .topbar .text-muted {
-    color: #526174 !important;
-    margin-top: 4px;
+    color: #64748b !important;
+    font-size: 14px;
 }
 
+/* Các Panel chứa form và bảng dữ liệu */
 .panel {
     background: #ffffff;
-    border: 1px solid #d6e1ec;
+    border: 1px solid #e2e8f0;
     border-radius: 8px;
-    box-shadow: 0 14px 32px rgba(15, 23, 42, 0.08);
-    margin-bottom: 22px;
-    padding: 22px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03);
+    margin-bottom: 28px;
+    padding: 28px;
 }
 
 .panel-title {
     align-items: center;
+    border-left: 4px solid #d4af37; /* Thanh vàng định vị */
     color: #0f4c81;
     display: flex;
     gap: 10px;
     font-size: 18px;
     font-weight: 700;
-    margin-bottom: 18px;
+    margin-bottom: 24px;
+    padding-left: 12px;
 }
 
-.btn {
-    border-radius: 6px;
-    font-weight: 600;
-}
-
-.btn-primary {
-    background: #0b8ec2;
-    border-color: #0b8ec2;
-}
-
-.btn-primary:hover {
-    background: #0874a1;
-    border-color: #0874a1;
-}
-
-.btn-outline-primary {
-    border-color: #0b8ec2;
-    color: #0b70a0;
-}
-
-.btn-outline-primary:hover {
-    background: #0b8ec2;
-    border-color: #0b8ec2;
-}
-
-.form-control,
-.form-select {
-    border-color: #ccd8e5;
-    border-radius: 6px;
-}
-
-.form-control:focus,
-.form-select:focus {
-    border-color: #0b8ec2;
-    box-shadow: 0 0 0 0.18rem rgba(11, 142, 194, 0.18);
-}
-
-.table {
-    margin-bottom: 0;
-}
-
+/* Định dạng bảng dữ liệu ththead chuẩn chỉ trên PC */
 .table thead th {
-    background: #f3f8fc;
-    border-bottom: 1px solid #d6e1ec;
-    color: #27384b;
-    font-size: 13px;
+    background: #f1f5f9;
+    color: #475569;
     font-weight: 700;
-    white-space: nowrap;
-}
-
-.table td,
-.table th {
-    vertical-align: middle;
+    font-size: 13px;
+    border-bottom: 2px solid #e2e8f0;
+    padding: 14px 10px;
 }
 
 .table tbody tr:hover {
-    background: #f8fbfe;
+    background: #f8fafc;
 }
 
-.badge-role,
-.badge-soft {
-    border-radius: 999px;
+/* Các nút bấm */
+.btn-primary {
+    background: #0f4c81;
+    border-color: #0f4c81;
+    font-weight: 600;
+}
+
+.btn-primary:hover {
+    background: #0b3861;
+    border-color: #0b3861;
+}
+
+/* Hệ thống màu sắc nhãn phân loại (Badges) */
+.badge-role, .badge-soft {
+    border-radius: 4px;
     display: inline-flex;
     font-size: 12px;
     font-weight: 700;
-    line-height: 1.2;
-    padding: 7px 10px;
+    padding: 6px 10px;
 }
 
-.badge-role {
+.badge-student, .status-received { background: #e0f2fe; color: #0369a1; }
+.badge-lecturer, .status-approved { background: #dcfce7; color: #15803d; }
+.badge-admin, .status-rejected { background: #fee2e2; color: #b91c1c; }
+.status-pending { background: #fef3c7; color: #b45309; }
+.status-not-received { background: #e2e8f0; color: #475569; }
+
+/* Grid hiển thị hai cột thông tin chi tiết trên màn hình rộng */
+.detail-grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.detail-item {
+    border-bottom: 1px solid #f1f5f9;
+    padding-bottom: 12px;
+}
+
+.detail-label {
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 700;
     text-transform: uppercase;
+    letter-spacing: 0.5px;
 }
 
-.badge-student,
-.status-received {
-    background: #dbeafe;
-    color: #1d4ed8;
-}
-
-.badge-lecturer,
-.status-approved {
-    background: #dcfce7;
-    color: #166534;
-}
-
-.badge-admin,
-.status-rejected {
-    background: #fee2e2;
-    color: #991b1b;
-}
-
-.status-pending {
-    background: #fef3c7;
-    color: #92400e;
-}
-
-.status-not-received {
-    background: #e5e7eb;
-    color: #374151;
+.detail-value {
+    margin-top: 4px;
+    color: #1e293b;
+    font-weight: 600;
 }
 
 .role-section {
@@ -157,58 +227,4 @@ body {
 
 .role-section.active {
     display: block;
-}
-
-.detail-grid {
-    display: grid;
-    gap: 12px;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.detail-item {
-    border-bottom: 1px solid #edf2f7;
-    padding-bottom: 10px;
-}
-
-.detail-label {
-    color: #64748b;
-    font-size: 12px;
-    font-weight: 700;
-    text-transform: uppercase;
-}
-
-.detail-value {
-    margin-top: 4px;
-}
-
-.modal-header {
-    background: #0f4c81;
-    color: #ffffff;
-}
-
-.modal-header .btn-close {
-    filter: invert(1);
-}
-
-@media (max-width: 768px) {
-    .admin-shell {
-        padding: 18px 12px 36px;
-    }
-
-    .topbar {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-
-    .topbar > .d-flex {
-        flex-wrap: wrap;
-    }
-
-    .panel {
-        padding: 16px;
-    }
-
-    .detail-grid {
-        grid-template-columns: 1fr;
-    }
 }

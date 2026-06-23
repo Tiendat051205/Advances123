@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Giảng viên - Danh sách lịch bảo vệ</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/lecturer.css}">
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f8f9fa;
+        }
+
+        .table-responsive {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            padding: 24px;
+        }
+
+        .table thead th {
+            background-color: #2d6a4f;
+            color: white;
+            font-weight: 500;
+            border: none;
+            padding: 14px;
+        }
+
+        .table tbody tr {
+            transition: all 0.2s ease;
+        }
+
+        .table tbody tr:hover {
+            background-color: #f1f7f4;
+        }
+
+        .badge-open {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .badge-full {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-3 col-lg-2 px-0 sidebar">
+                <div class="user-info">
+                    <div class="user-avatar"><i class="fas fa-chalkboard-teacher"></i></div>
+                    <div class="user-name" th:text="${lecturer != null ? lecturer.fullName : 'Giảng viên'}"></div>
+                    <div class="user-role">Giảng viên hướng dẫn</div>
+                </div>
+                <div class="nav-menu">
+                    <div class="nav-item" data-url="/lecturer/page"><i class="fas fa-list"></i> Quản lý giấy đề nghị</div>
+                    <div class="nav-item" data-url="/lecturer/thesis-list"><i class="fas fa-book"></i> Luận văn học viên
+                    </div>
+                    <div class="nav-item active" data-url="/lecturer/schedule/list"><i class="fas fa-calendar-alt"></i>
+                        Lịch bảo vệ đề cương</div>
+                    <div class="nav-item mt-auto text-danger" data-url="/logout"><i class="fas fa-sign-out-alt"></i>
+                        Đăng xuất</div>
+                </div>
+            </div>
+
+            <div class="col-md-9 col-lg-10 main-content">
+                <div class="topbar d-flex justify-content-between align-items-center mb-4">
+                    <h4 class="mb-0 text-success fw-bold"><i class="fas fa-list-alt me-2"></i>Danh Sách Lịch Bảo Vệ Đề
+                        Cương</h4>
+                    <a href="/lecturer/schedule/create" class="btn btn-success shadow-sm">
+                        <i class="fas fa-plus me-1"></i> Tạo lịch bảo vệ mới
+                    </a>
+                </div>
+
+                <div th:if="${message != null}" class="alert alert-success alert-dismissible fade show shadow-sm mb-4"
+                    role="alert">
+                    <i class="fas fa-check-circle me-2"></i> <span th:text="${message}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                <div th:if="${errorMessage != null}"
+                    class="alert alert-danger alert-dismissible fade show shadow-sm mb-4" role="alert">
+                    <i class="fas fa-exclamation-circle me-2"></i> <span th:text="${errorMessage}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+
+                <form th:action="@{/lecturer/schedule/list}" method="get"
+                    class="row g-3 mb-4 p-3 bg-white rounded shadow-sm border">
+                    <div class="col-md-2">
+                        <label class="form-label fw-bold small text-muted">Ngày:</label>
+                        <select name="day" class="form-select form-select-sm">
+                            <option value="">-- Ngày --</option>
+                            <option th:each="d : ${#numbers.sequence(1, 31)}" th:value="${d}" th:text="${d}"
+                                th:selected="${d == param.day}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold small text-muted">Tháng:</label>
+                        <select name="month" class="form-select form-select-sm">
+                            <option value="">-- Tất cả tháng --</option>
+                            <option th:each="m : ${#numbers.sequence(1, 12)}" th:value="${m}" th:text="${'Tháng ' + m}"
+                                th:selected="${m == param.month}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-bold small text-muted">Năm:</label>
+                        <select name="year" class="form-select form-select-sm">
+                            <option value="">-- Năm --</option>
+                            <option value="2026" th:selected="${param.year == '2026'}">2026</option>
+                            <option value="2027" th:selected="${param.year == '2027'}">2027</option>
+                            <option value="2026" th:selected="${param.year == '2026'}">2028</option>
+                            <option value="2026" th:selected="${param.year == '2026'}">2029</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold small text-muted">Địa điểm:</label>
+                        <input type="text" name="room" class="form-control form-control-sm"
+                            placeholder="Nhập tên phòng..." th:value="${param.room}">
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-success btn-sm w-100">
+                            <i class="fas fa-search me-1"></i> Tìm lịch
+                        </button>
+                    </div>
+                </form>
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0 text-center">
+                        <thead>
+                            <tr>
+                                <th scope="col" style="border-top-left-radius: 8px;">STT</th>
+                                <th scope="col">Ngày bảo vệ</th>
+                                <th scope="col">Bắt đầu</th>
+                                <th scope="col">Kết thúc</th>
+                                <th scope="col">Địa điểm</th>
+                                <th scope="col">Số lượng tối đa</th>
+                                <th scope="col">Đã đăng ký</th>
+                                <th scope="col" style="border-top-right-radius: 8px;">Trạng thái</th>
+                                <th scope="col">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:if="${#lists.isEmpty(schedules)}">
+                                <td colspan="8" class="text-muted py-4">Hiện chưa có lịch bảo vệ nào được thiết lập.
+                                </td>
+                            </tr>
+                            <tr th:each="s, iter : ${schedules}">
+                                <td class="fw-bold text-secondary" th:text="${iter.count}"></td>
+                                <td th:text="${#temporals.format(s.defenseDate, 'dd/MM/yyyy')}"></td>
+                                <td th:text="${s.startTime}"></td>
+                                <td th:text="${s.endTime}"></td>
+                                <td><span class="badge bg-light text-dark border px-2 py-1" th:text="${s.room}"></span>
+                                </td>
+                                <td th:text="${s.maxStudents}"></td>
+                                <td class="fw-bold text-success">
+                                    <span th:text="${s.currentStudents}"></span>
+
+                                    <button type="button" class="btn btn-sm btn-outline-success ms-2 px-2 py-0"
+                                        data-bs-toggle="modal" th:data-bs-target="'#studentModal-' + ${s.scheduleId}">
+                                        <i class="fas fa-eye"></i> Xem
+                                    </button>
+
+                                    <div class="modal fade" th:id="'studentModal-' + ${s.scheduleId}" tabindex="-1"
+                                        aria-hidden="true">
+                                        <div class="modal-dialog modal-lg">
+                                            <div class="modal-content">
+                                                <div class="modal-header bg-success text-white">
+                                                    <h5 class="modal-title"><i class="fas fa-users me-2"></i>Danh Sách
+                                                        Học Viên Đăng Ký</h5>
+                                                    <button type="button" class="btn-close btn-close-white"
+                                                        data-bs-dismiss="modal" aria-label="Close"></button>
+                                                </div>
+                                                <div class="modal-body text-start">
+                                                    <p class="mb-3 text-dark">
+                                                        <strong>Phòng:</strong> <span th:text="${s.room}"></span> |
+                                                        <strong>Ngày:</strong> <span
+                                                            th:text="${#temporals.format(s.defenseDate, 'dd/MM/yyyy')}"></span>
+                                                    </p>
+                                                    <div class="table-responsive p-0 border-0 shadow-none">
+                                                        <table class="table table-sm table-bordered align-middle mb-0">
+                                                            <thead class="table-light text-center">
+                                                                <tr>
+                                                                    <th
+                                                                        style="color: #333; font-weight: bold; background-color: #f8f9fa;">
+                                                                        STT</th>
+                                                                    <th
+                                                                        style="color: #333; font-weight: bold; background-color: #f8f9fa;">
+                                                                        Mã Học Viên</th>
+                                                                    <th
+                                                                        style="color: #333; font-weight: bold; background-color: #f8f9fa;">
+                                                                        Họ và Tên</th>
+                                                                    <th
+                                                                        style="color: #333; font-weight: bold; background-color: #f8f9fa;">
+                                                                        Tên Đề Tài Bảo Vệ</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                <tr th:if="${#lists.isEmpty(s.registrations)}">
+                                                                    <td colspan="4" class="text-muted text-center py-3">
+                                                                        Chưa có học viên nào đăng ký ca này.</td>
+                                                                </tr>
+                                                                <tr th:each="reg, iter : ${s.registrations}">
+                                                                    <td class="text-center text-dark"
+                                                                        th:text="${iter.index + 1}"></td>
+                                                                    <td class="text-center text-dark"
+                                                                        th:text="${reg.student != null ? reg.student.studentID : 'N/A'}">
+                                                                    </td>
+                                                                    <td class="text-dark"
+                                                                        th:text="${reg.student != null ? reg.student.fullName : 'N/A'}">
+                                                                    </td>
+                                                                    <td class="text-start text-wrap text-dark"
+                                                                        th:text="${reg.proposal != null ? reg.proposal.title : 'N/A'}">
+                                                                    </td>
+                                                                </tr>
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-secondary btn-sm"
+                                                        data-bs-dismiss="modal">Đóng</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span th:if="${s.status == 'OPEN'}" class="badge badge-open px-2 py-1">Còn
+                                        chỗ</span>
+                                    <span th:if="${s.status == 'FULL'}" class="badge badge-full px-2 py-1">Hết
+                                        chỗ</span>
+                                    <span th:if="${s.status != 'OPEN' && s.status != 'FULL'}"
+                                        class="badge bg-secondary px-2 py-1" th:text="${s.status}"></span>
+                                </td>
+                                <td>
+                                    <button type="button" class="btn btn-sm btn-outline-primary me-1"
+                                        data-bs-toggle="modal" th:data-bs-target="'#editModal-' + ${s.scheduleId}">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+
+                                    <form th:action="@{/lecturer/schedule/delete/{id}(id=${s.scheduleId})}"
+                                        method="post" class="d-inline"
+                                        onsubmit="return confirm('Bạn có chắc chắn muốn xóa lịch bảo vệ này? Hành động này không thể hoàn tác!')">
+
+                                        <span th:if="${s.currentStudents > 0}" class="d-inline-block"
+                                            data-bs-toggle="tooltip" data-bs-placement="top"
+                                            title="Đã có học viên đăng ký. Không thể xóa!">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" disabled
+                                                style="pointer-events: none;">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </span>
+
+                                        <button th:if="${s.currentStudents == 0}" type="submit"
+                                            class="btn btn-sm btn-outline-danger">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </button>
+                                    </form>
+
+                                    <div class="modal fade" th:id="'editModal-' + ${s.scheduleId}" tabindex="-1"
+                                        aria-hidden="true">
+                                        <div class="modal-dialog">
+                                            <form th:action="@{/lecturer/schedule/edit/{id}(id=${s.scheduleId})}"
+                                                method="post" class="modal-content text-start">
+                                                <div class="modal-header bg-primary text-white">
+                                                    <h5 class="modal-title"><i class="fas fa-edit me-2"></i>Chỉnh Sửa
+                                                        Lịch Bảo Vệ (ID: [[${s.scheduleId}]])</h5>
+                                                    <button type="button" class="btn-close btn-close-white"
+                                                        data-bs-dismiss="modal" aria-label="Close"></button>
+                                                </div>
+                                                <div class="modal-body text-dark">
+                                                    <div class="mb-3">
+                                                        <label class="form-label fw-bold small text-muted">Ngày bảo
+                                                            vệ:</label>
+                                                        <input type="date" name="defenseDate" class="form-control"
+                                                            th:value="${s.defenseDate}" required>
+                                                    </div>
+                                                    <div class="row mb-3">
+                                                        <div class="col">
+                                                            <label class="form-label fw-bold small text-muted">Bắt
+                                                                đầu:</label>
+                                                            <input type="time" name="startTime" class="form-control"
+                                                                th:value="${s.startTime}" required>
+                                                        </div>
+                                                        <div class="col">
+                                                            <label class="form-label fw-bold small text-muted">Kết
+                                                                thúc:</label>
+                                                            <input type="time" name="endTime" class="form-control"
+                                                                th:value="${s.endTime}" required>
+                                                        </div>
+                                                    </div>
+                                                    <div class="mb-3">
+                                                        <label class="form-label fw-bold small text-muted">Địa điểm
+                                                            (Phòng):</label>
+                                                        <input type="text" name="room" class="form-control"
+                                                            th:value="${s.room}" required>
+                                                    </div>
+
+                                                    <div class="mb-2">
+                                                        <label class="form-label fw-bold small text-muted">Số
+                                                            lượng đăng ký tối đa:</label>
+                                                        <input type="number"
+                                                            class="form-control bg-light text-secondary"
+                                                            th:value="${s.maxStudents}" readonly>
+                                                        <div class="form-text text-danger small mt-1">
+                                                            <i class="fas fa-lock me-1"></i> Không thể thay đổi số lượng
+                                                            đăng ký tối đa sau khi tạo lịch.
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-secondary btn-sm"
+                                                        data-bs-dismiss="modal">Hủy</button>
+                                                    <button type="submit" class="btn btn-primary btn-sm"><i
+                                                            class="fas fa-save me-1"></i> Lưu thay đổi</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // MỚI: Kích hoạt tất cả Tooltip của Bootstrap 5 ---
+        document.addEventListener('DOMContentLoaded', function () {
+            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+            var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl)
+            })
+        });
+
+        document.querySelectorAll('.nav-item').forEach(function (item) {
+            item.addEventListener('click', function () {
+                const url = this.getAttribute('data-url');
+                if (url && url !== '#') {
+                    if (this.classList.contains('text-danger')) {
+                        if (confirm('Bạn có chắc chắn muốn đăng xuất?')) window.location.href = url;
+                    } else {
+                        window.location.href = url;
+                    }
+                }
+            });
+        });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

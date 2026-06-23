@@ -1,19 +1,21 @@
 <!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bệnh viện Nhi Trung ương - Đăng ký Luận án</title>
-    
+    <title>Bệnh viện Nhi Trung ương - Quản lý Luận án</title>
+
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
-    
+
     <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
+
 <body>
 
     <!-- Header -->
@@ -24,11 +26,11 @@
                     <i class="fas fa-hospital-user" style="font-size: 2rem;"></i>
                     <span class="hospital-name">Bệnh viện Nhi Trung ương</span>
                 </a>
-                
+
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                
+
                 <div class="collapse navbar-collapse" id="navbarNav">
                     <ul class="navbar-nav ms-auto">
                         <li class="nav-item">
@@ -45,7 +47,7 @@
                         </li>
                         <li class="nav-item">
                             <a class="btn btn-login ms-3" id="loginButton">
-                                <i class="fas fa-sign-in-alt"></i> Đăng nhập 
+                                <i class="fas fa-sign-in-alt"></i> Đăng nhập
                             </a>
                         </li>
                     </ul>
@@ -62,15 +64,15 @@
                 <div class="row align-items-center">
                     <div class="col-lg-7 hero-content">
                         <h1>
-                            Hệ thống đăng ký<br>
-                            <span class="text-primary-custom">Luận án Bệnh viện</span>
+                            Hệ thống quản lý<br>
+                            <span class="text-primary-custom">Luận án trực tuyến</span>
                         </h1>
                         <p class="lead mb-4">
-                            Chào mừng bạn đến với hệ thống đăng ký luận án trực tuyến của 
-                            Bệnh viện Nhi Trung ương. Nơi kết nối học viên, giảng viên hướng dẫn 
+                            Chào mừng bạn đến với hệ thống quản lý luận án trực tuyến của
+                            Bệnh viện Nhi Trung ương. Nơi kết nối học viên, giảng viên hướng dẫn
                             và ban quản lý đào tạo.
                         </p>
-                       
+
                     </div>
                     <div class="col-lg-5">
                         <div class="text-center">
@@ -88,7 +90,7 @@
                     <h2 class="section-title">Tính năng nổi bật</h2>
                     <p class="text-muted mt-3">Hệ thống quản lý luận án chuyên nghiệp và hiệu quả</p>
                 </div>
-                
+
                 <div class="row g-4">
                     <div class="col-md-4">
                         <div class="feature-card">
@@ -99,7 +101,7 @@
                             <p>Học viên dễ dàng đăng ký và theo dõi tiến độ luận án của mình</p>
                         </div>
                     </div>
-                    
+
                     <div class="col-md-4">
                         <div class="feature-card">
                             <div class="feature-icon">
@@ -109,14 +111,14 @@
                             <p>Giảng viên hướng dẫn và đánh giá luận án trực tuyến</p>
                         </div>
                     </div>
-                    
+
                     <div class="col-md-4">
                         <div class="feature-card">
                             <div class="feature-icon">
                                 <i class="fas fa-chart-line"></i>
                             </div>
                             <h4>Theo dõi tiến độ</h4>
-                            <p>Admin quản lý và giám sát toàn bộ quy trình đào tạo</p>
+                            <p>Phòng Quản lý Đào tạo quản lý và giám sát toàn bộ quy trình đào tạo</p>
                         </div>
                     </div>
                 </div>
@@ -130,7 +132,7 @@
                     <h2 class="section-title">Cách thức hoạt động</h2>
                     <p class="text-muted mt-3">Quy trình đăng ký luận án đơn giản và nhanh chóng</p>
                 </div>
-                
+
                 <div class="row">
                     <div class="col-md-3">
                         <div class="step">
@@ -150,7 +152,7 @@
                         <div class="step">
                             <div class="step-number">3</div>
                             <h5>Phê duyệt</h5>
-                            <p>Giảng viên và admin xét duyệt đề cương</p>
+                            <p>Giảng viên và phòng QLĐT xét duyệt đề cương</p>
                         </div>
                     </div>
                     <div class="col-md-3">
@@ -182,8 +184,8 @@
                     </div>
                     <div class="col-md-3">
                         <div class="stat-box">
-                            <div class="stat-number">100%</div>
-                            <div class="stat-label">Hài lòng của học viên</div>
+                            <div class="stat-number">95%</div>
+                            <div class="stat-label">Đánh giá chất lượng tốt</div>
                         </div>
                     </div>
                     <div class="col-md-3">
@@ -218,7 +220,7 @@
                     <p><i class="fas fa-phone"></i> (024) 1234 5678</p>
                     <p><i class="fas fa-envelope"></i> contact@nhitw.gov.vn</p>
                 </div>
-                
+
                 <div class="col-md-4 mb-4">
                     <h5>Liên kết nhanh</h5>
                     <ul class="footer-links">
@@ -228,7 +230,7 @@
                         <li><a href="#">Câu hỏi thường gặp</a></li>
                     </ul>
                 </div>
-                
+
                 <div class="col-md-4 mb-4">
                     <h5>Kết nối với chúng tôi</h5>
                     <div class="social-links">
@@ -243,13 +245,13 @@
                     </div>
                 </div>
             </div>
-            
+
             <div class="row">
                 <div class="col-12 text-center">
                     <hr class="footer-hr">
                     <p class="copyright">
                         &copy; 2026 Bệnh viện Nhi Trung ương. Đã đăng ký bản quyền.
-                        <br><small>Hệ thống đăng ký luận án bệnh viện</small>
+                        <br><small>Hệ thống quản lý luận án</small>
                     </p>
                 </div>
             </div>
@@ -260,4 +262,5 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="script.js"></script>
 </body>
+
 </html>

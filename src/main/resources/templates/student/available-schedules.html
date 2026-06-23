@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Học viên - Lịch bảo vệ</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/student.css}">
+    <style>
+        .proposal-box {
+            background-color: #eef6ff;
+            border-left: 4px solid #0d6efd;
+            padding: 15px;
+            border-radius: 4px;
+        }
+
+        .table thead th {
+            background-color: #1e3c72;
+            color: white;
+            font-weight: 500;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-3 col-lg-2 px-0 sidebar">
+                <div class="user-info">
+                    <div class="user-avatar"><i class="fas fa-user-graduate"></i></div>
+                    <div class="user-name" th:text="${student != null ? student.fullName : 'Học viên'}"></div>
+                    <div class="user-role">Học viên - NCS</div>
+                </div>
+                <div class="nav-menu">
+                    <div class="nav-item"><i class="fas fa-file-alt"></i> Đăng ký đề tài</div>
+                    <div class="nav-item"><i class="fas fa-upload"></i> Nộp luận văn</div>
+                    <div class="nav-item active"><i class="fas fa-calendar-alt"></i> Lịch bảo vệ</div>
+                    <div class="nav-item"><i class="fas fa-file-invoice"></i> Giấy biên nhận</div>
+                    <div class="nav-item text-danger mt-5"><i class="fas fa-sign-out-alt"></i> Đăng xuất</div>
+                </div>
+            </div>
+
+            <div class="col-md-9 col-lg-10 main-content py-4">
+                <div class="container">
+                    <h4 class="text-primary fw-bold mb-4"><i class="fas fa-calendar-check me-2"></i>Đăng Ký Lịch Bảo Vệ
+                    </h4>
+
+                    <form th:action="@{/student/available-schedules}" method="get"
+                        class="row g-3 mb-4 p-3 bg-white rounded shadow-sm border">
+                        <div class="col-md-2">
+                            <label class="form-label fw-bold small text-muted">Ngày:</label>
+                            <select name="day" class="form-select">
+                                <option value="">-- Ngày --</option>
+                                <option th:each="d : ${#numbers.sequence(1, 31)}" th:value="${d}" th:text="${d}"
+                                    th:selected="${d == param.day}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold small text-muted">Tháng:</label>
+                            <select name="month" class="form-select">
+                                <option value="">-- Tất cả tháng --</option>
+                                <option th:each="m : ${#numbers.sequence(1, 12)}" th:value="${m}"
+                                    th:text="${'Tháng ' + m}" th:selected="${m == param.month}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label fw-bold small text-muted">Năm:</label>
+                            <select name="year" class="form-select">
+                                <option value="">-- Năm --</option>
+                                <option value="2026" th:selected="${param.year == '2026'}">2026</option>
+                                <option value="2027" th:selected="${param.year == '2027'}">2027</option>
+                                <option value="2028" th:selected="${param.year == '2028'}">2028</option>
+                                <option value="2029" th:selected="${param.year == '2029'}">2029</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold small text-muted">Phòng:</label>
+                            <input type="text" name="room" class="form-control" placeholder="Tên phòng..."
+                                th:value="${param.room}">
+                        </div>
+                        <div class="col-md-2 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary w-100"><i class="fas fa-search"></i>
+                                Tìm</button>
+                        </div>
+                    </form>
+
+                    <div class="card-custom">
+                        <div th:if="${param.success}" class="alert alert-success"><i
+                                class="fas fa-check-circle me-2"></i> Đăng ký thành công!</div>
+                        <div th:if="${param.duplicate}" class="alert alert-warning"><i
+                                class="fas fa-exclamation-triangle me-2"></i> Bạn đã đăng ký lịch này rồi.</div>
+
+                        <div th:if="${param.alreadyRegistered}" class="alert alert-danger">
+                            <i class="fas fa-times-circle me-2"></i> Bạn đã đăng ký lịch cho đề tài này rồi!
+                        </div>
+
+                        <div th:if="${param.full}" class="alert alert-danger">
+                            <i class="fas fa-times-circle me-2"></i> Đăng ký thất bại: Số lượng đăng ký đã đầy.
+                        </div>
+
+                        <div th:if="${#lists.isEmpty(approvedProposals)}" class="alert alert-danger">
+                            <i class="fas fa-times-circle me-2"></i> Chưa đủ điều kiện đăng ký: chưa có đề tài nào được
+                            duyệt.
+                        </div>
+
+                        <div th:if="${not #lists.isEmpty(approvedProposals)}">
+                            <div class="proposal-box mb-4 shadow-sm">
+                                <h6 class="mb-2 text-primary fw-bold"><i class="fas fa-bookmark me-2"></i>Chọn đề tài
+                                    muốn đăng ký:</h6>
+                                <select id="proposalSelect" class="form-select fs-5 fw-medium">
+                                    <option th:each="prop : ${approvedProposals}" th:value="${prop.proposalID}"
+                                        th:text="${prop.title}"></option>
+                                </select>
+                            </div>
+
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle text-center mb-0">
+                                    <tbody>
+                                        <tr th:each="s : ${schedules}">
+                                            <td class="fw-bold"
+                                                th:text="${#temporals.format(s.defenseDate, 'dd/MM/yyyy')}"></td>
+                                            <td>
+                                                <span class="badge bg-light text-dark border"
+                                                    th:text="${s.startTime}"></span>
+                                                <i class="fas fa-arrow-right mx-1 text-secondary"></i>
+                                                <span class="badge bg-light text-dark border"
+                                                    th:text="${s.endTime}"></span>
+                                            </td>
+                                            <td th:text="${s.room}"></td>
+                                            <td th:text="${s.room}"></td>
+                                            <td>
+                                                <b th:class="${s.currentStudents >= s.maxStudents ? 'text-danger' : 'text-success'}"
+                                                    th:text="${s.currentStudents}"></b>
+                                                / <span th:text="${s.maxStudents}"></span>
+                                            </td>
+                                            <td>
+                                                <form th:action="@{/student/register-schedule}" method="post"
+                                                    onsubmit="return confirm('Xác nhận đăng ký lịch này cho đề tài đã chọn?')">
+                                                    <input type="hidden" name="scheduleId" th:value="${s.scheduleId}">
+                                                    <input type="hidden" name="proposalId" class="selected-proposal-id">
+                                                    <button type="submit" class="btn btn-sm"
+                                                        th:classappend="${s.currentStudents >= s.maxStudents ? 'btn-secondary' : 'btn-success'}"
+                                                        th:disabled="${s.currentStudents >= s.maxStudents}">
+                                                        <i class="fas"
+                                                            th:classappend="${s.currentStudents >= s.maxStudents ? 'fa-ban' : 'fa-plus'}"></i>
+                                                        <span
+                                                            th:text="${s.currentStudents >= s.maxStudents ? 'Đã đầy' : 'Đăng ký'}"></span>
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="mt-5">
+                            <h4 class="text-primary fw-bold mb-4"><i class="fas fa-history me-2"></i>Lịch Đã Đăng Ký
+                            </h4>
+                            <div class="table-responsive">
+                                <table class="table table-bordered align-middle text-center">
+                                    <thead class="table-dark">
+                                        <tr>
+                                            <th>Ngày Bảo Vệ</th>
+                                            <th>Khung Giờ</th>
+                                            <th>Phòng</th>
+                                            <th>Đề Tài</th>
+                                            <th>Trạng Thái</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:if="${#lists.isEmpty(myRegistrations)}">
+                                            <td colspan="5" class="text-muted py-3">Chưa có lịch bảo vệ nào được đăng
+                                                ký.</td>
+                                        </tr>
+                                        <tr th:each="reg : ${myRegistrations}">
+                                            <td class="fw-bold"
+                                                th:text="${#temporals.format(reg.schedule.defenseDate, 'dd/MM/yyyy')}">
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-light text-dark border"
+                                                    th:text="${reg.schedule.startTime}"></span> -
+                                                <span class="badge bg-light text-dark border"
+                                                    th:text="${reg.schedule.endTime}"></span>
+                                            </td>
+                                            <td th:text="${reg.schedule.room}"></td>
+                                            <td class="text-start" th:text="${reg.proposal.title}"></td>
+                                            <td>
+                                                <span class="badge bg-success">Thành công</span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const proposalSelect = document.getElementById('proposalSelect');
+        const proposalInputs = document.querySelectorAll('.selected-proposal-id');
+
+        function updateProposalIds() {
+            if (proposalSelect) {
+                proposalInputs.forEach(input => {
+                    input.value = proposalSelect.value;
+                });
+            }
+        }
+
+        // Lắng nghe sự kiện thay đổi của dropdown
+        if (proposalSelect) {
+            proposalSelect.addEventListener('change', updateProposalIds);
+            // Chạy ngay khi tải trang để gán giá trị mặc định của option đầu tiên
+            updateProposalIds();
+        }
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        document.querySelectorAll('.nav-item').forEach((item) => {
+            item.addEventListener('click', function () {
+                const text = this.innerText.trim();
+                if (text === 'Đăng ký đề tài') {
+                    window.location.href = '/student/page';
+                }
+                else if (text === 'Nộp luận văn') {
+                    window.location.href = '/student/upload-thesis';
+                }
+                else if (text === 'Lịch bảo vệ') {
+                    window.location.href = '/student/available-schedules';
+                }
+                else if (text === 'Giấy biên nhận') {
+                    window.location.href = '/student/receipts';
+                }
+                else if (text === 'Đăng xuất') {
+                    if (confirm('Bạn có chắc chắn muốn đăng xuất?')) {
+                        window.location.href = '/logout';
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

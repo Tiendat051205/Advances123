@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Quản lý luận văn</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/admin.css?v=2.0}">
+</head>
+
+<body>
+
+    <div class="admin-container">
+        <aside class="admin-sidebar">
+            <div class="sidebar-profile">
+                <div class="avatar-wrapper">
+                    <i class="fa-solid fa-circle-user"></i>
+                </div>
+                <div class="profile-info">
+                    <p class="dept-name">Phòng QLĐT</p>
+                    <span class="role-tag">Administrator</span>
+                </div>
+            </div>
+
+            <ul class="sidebar-menu">
+                <li>
+                    <a th:href="@{/admin/users}">
+                        <i class="fa-solid fa-users-gear"></i>
+                        <span>Quản lý tài khoản</span>
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/admin/proposals}">
+                        <i class="fa-solid fa-file-signature"></i>
+                        <span>Quản lý giấy đề nghị</span>
+                    </a>
+                </li>
+                <li class="active">
+                    <a th:href="@{/admin/theses}">
+                        <i class="fa-solid fa-book-bookmark"></i>
+                        <span>Quản lý luận văn</span>
+                    </a>
+                </li>
+                <li class="logout-item">
+                    <a th:href="@{/logout}" onclick="return confirm('Bạn có chắc chắn muốn đăng xuất?')">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span>Đăng xuất</span>
+                    </a>
+                </li>
+            </ul>
+        </aside>
+
+        <main class="admin-main">
+            <div class="page-header d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="page-title"><i class="fa-solid fa-file-pdf text-danger me-2"></i>Quản lý luận văn học
+                        viên</h2>
+                    <p class="page-subtitle text-muted mb-0">Theo dõi và quản lý tài liệu luận văn của học viên</p>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="card shadow-sm border-0 h-100 p-3">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <span class="text-muted small uppercase fw-bold">Tổng số luận văn</span>
+                                <h3 class="mt-1 mb-0 fw-bold text-primary" th:text="${#lists.size(documents)}">0</h3>
+                            </div>
+                            <div class="bg-primary bg-opacity-10 p-3 rounded text-primary">
+                                <i class="fa-solid fa-box-archive fa-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card shadow-sm border-0 h-100 p-3">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <span class="text-muted small uppercase fw-bold">Bản chính thức</span>
+                                <h3 class="mt-1 mb-0 fw-bold text-success"
+                                    th:text="${#lists.size(documents.?[isFinal == true])}">0</h3>
+                            </div>
+                            <div class="bg-success bg-opacity-10 p-3 rounded text-success">
+                                <i class="fa-solid fa-circle-check fa-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card shadow-sm border-0 h-100 p-3">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <span class="text-muted small uppercase fw-bold">Bản nháp</span>
+                                <h3 class="mt-1 mb-0 fw-bold text-warning"
+                                    th:text="${#lists.size(documents.?[isFinal == false])}">0</h3>
+                            </div>
+                            <div class="bg-warning bg-opacity-10 p-3 rounded text-warning">
+                                <i class="fa-solid fa-pen-to-square fa-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0 p-3 mb-4">
+                <div class="row g-3 align-items-center justify-content-between">
+                    <div class="col-md-5">
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-end-0"><i
+                                    class="fa-solid fa-magnifying-glass text-muted"></i></span>
+                            <input type="text" id="searchInput" class="form-control border-start-0 ps-0"
+                                placeholder="Tìm kiếm theo học viên hoặc đề tài...">
+                        </div>
+                    </div>
+                    <div class="col-md-3 d-flex align-items-center gap-2 justify-content-md-end">
+                        <label for="filterStatus" class="text-nowrap text-muted small">Trạng thái:</label>
+                        <select id="filterStatus" class="form-select w-auto">
+                            <option value="all">Tất cả</option>
+                            <option value="final">Bản chính thức</option>
+                            <option value="draft">Bản nháp</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0 overflow-hidden">
+                <div class="card-header bg-white border-bottom py-3">
+                    <h5 class="mb-0 fw-bold text-secondary"><i class="fa-solid fa-list-check me-2"></i>Cơ sở dữ liệu tài
+                        liệu tóm tắt</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="text-center" style="width: 60px;">STT</th>
+                                <th>Học viên</th>
+                                <th>Đề tài luận văn</th>
+                                <th>File mềm (PDF)</th>
+                                <th>Phân loại</th>
+                                <th>Ngày nộp</th>
+                                <th>Ghi chú</th>
+                                <th class="text-center" style="width: 240px;">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="thesisTableBody">
+                            <tr th:if="${documents == null or documents.isEmpty()}" class="empty-row-state">
+                                <td colspan="8" class="text-center py-5 text-muted">
+                                    <i class="fa-regular fa-folder-open fa-3x mb-3 text-black-50"></i>
+                                    <p class="mb-0">Hệ thống chưa ghi nhận tài liệu luận văn nào từ học viên.</p>
+                                </td>
+                            </tr>
+                            <tr th:each="doc, stat : ${documents}" th:data-type="${doc.isFinal ? 'final' : 'draft'}">
+                                <td class="text-center fw-semibold" th:text="${stat.count}">1</td>
+                                <td>
+                                    <span class="fw-bold text-dark"
+                                        th:text="${doc.student != null ? doc.student.fullName : 'N/A'}">Tên Học
+                                        Viên</span>
+                                </td>
+                                <td>
+                                    <div class="text-wrap fw-medium text-secondary" style="max-width: 300px;"
+                                        th:text="${doc.proposal != null ? doc.proposal.title : 'N/A'}">Tên đề tài nghiên
+                                        cứu</div>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="fa-solid fa-file-pdf text-danger fa-lg"></i>
+                                        <div>
+                                            <span class="d-block text-truncate small fw-semibold"
+                                                style="max-width: 180px;" th:text="${doc.originalName}"
+                                                th:title="${doc.originalName}">document.pdf</span>
+                                            <span class="text-muted d-block" style="font-size: 11px;">
+                                                <i class="fa-solid fa-hard-drive me-1"></i><span
+                                                    th:text="${doc.fileSize / 1024} + ' KB'">0 KB</span>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span th:if="${doc.isFinal}"
+                                        class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 rounded-pill small">
+                                        <i class="fa-solid fa-circle-check me-1"></i>Bản chính thức
+                                    </span>
+                                    <span th:unless="${doc.isFinal}"
+                                        class="badge bg-warning-subtle text-warning border border-warning-subtle px-2 py-1 rounded-pill small">
+                                        <i class="fa-solid fa-pen me-1"></i>Bản nháp
+                                    </span>
+                                </td>
+                                <td class="small text-muted"
+                                    th:text="${doc.submittedAt != null ? #temporals.format(doc.submittedAt, 'dd/MM/yyyy HH:mm') : 'Chưa xác định'}">
+                                    01/01/2026 00:00
+                                </td>
+                                <td>
+                                    <p class="text-muted mb-0 small text-truncate" style="max-width: 150px;"
+                                        th:text="${doc.notes != null ? doc.notes : 'Không có ghi chú'}"
+                                        th:title="${doc.notes}"></p>
+                                </td>
+                                <td class="text-center">
+                                    <a th:href="@{/admin/download/{id}(id=${doc.documentId})}"
+                                        class="btn btn-sm btn-outline-success me-1">
+                                        <i class="fa-solid fa-download me-1"></i>Tải xuống
+                                    </a>
+                                    <button type="button" class="btn btn-sm btn-outline-primary"
+                                        th:attr="data-url=@{/admin/download/{id}(id=${doc.documentId})}"
+                                        onclick="viewPDF(this.getAttribute('data-url'))">
+                                        <i class="fa-solid fa-eye me-1"></i>Xem
+                                    </button>
+
+                                    <button type="button" class="btn btn-sm btn-success ms-1 btn-send-receipt"
+                                        th:if="${doc.notes != 'Đã gửi biên nhận'}" th:disabled="${!doc.isFinal}"
+                                        th:classappend="${!doc.isFinal} ? 'disabled opacity-50' : ''"
+                                        th:data-doc-id="${doc.documentId}"
+                                        th:data-student-name="${doc.student != null ? doc.student.fullName : 'Học viên ẩn danh'}"
+                                        th:data-proposal-title="${doc.proposal != null ? doc.proposal.title : 'Chưa có đề tài'}"
+                                        onclick="openReceiptModal(this)">
+
+                                        <th:block th:if="${doc.isFinal}">
+                                            <i class="fa-solid fa-paper-plane"></i> Gửi biên nhận
+                                        </th:block>
+                                        <th:block th:unless="${doc.isFinal}">
+                                            <i class="fa-solid fa-lock"></i> Gửi biên nhận
+                                        </th:block>
+                                    </button>
+
+                                    <button type="button" class="btn btn-sm btn-info ms-1"
+                                        th:if="${doc.notes == 'Đã gửi biên nhận'}" disabled>
+                                        <i class="fa-solid fa-check-double"></i> Đã gửi biên nhận
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="modal fade" id="pdfModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+            <div class="modal-content shadow-lg border-0">
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title"><i class="fa-solid fa-file-pdf text-danger me-2"></i>Trình xem tài liệu PDF
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-0" style="height: 80vh;">
+                    <iframe id="pdfFrame" src="" style="width: 100%; height: 100%; border: none;"></iframe>
+                </div>
+                <div class="modal-footer bg-light py-2">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Đóng</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="receiptModal" tabindex="-1" aria-labelledby="receiptModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-md modal-dialog-centered">
+            <div class="modal-content shadow-lg">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="receiptModalLabel">
+                        <i class="fa-solid fa-file-signature me-2"></i>GIẤY BIÊN NHẬN HỒ SƠ
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Close"></button>
+                </div>
+                <form th:action="@{/admin/theses/send-receipt}" method="POST">
+                    <div class="modal-body p-4">
+                        <input type="hidden" id="modalDocumentId" name="documentId">
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold text-secondary">Họ và tên:</label>
+                            <select class="form-select border-primary" name="receiverName" required>
+                                <option value="Nguyễn Tiến Đạt">Nguyễn Tiến Đạt</option>
+                                <option value="Lê Xuân Kiên">Lê Xuân Kiên</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold text-secondary">Chức vụ - Đơn vị công tác:</label>
+                            <input type="text" class="form-control bg-light text-muted" name="receiverRole"
+                                value="Nhân viên - Phòng Quản lý Đào tạo" readonly>
+                        </div>
+
+                        <div class="p-3 bg-light rounded border border-info">
+                            <div class="mb-2">
+                                <span class="fw-bold text-dark">Đã tiếp nhận luận văn của Học viên:</span>
+                                <div id="modalStudentName" class="text-primary fw-bold fs-5 mt-1"></div>
+                            </div>
+                            <div class="mb-0">
+                                <span class="fw-bold text-dark">Đề tài:</span>
+                                <div id="modalProposalTitle" class="text-secondary fst-italic mt-1"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-light">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="fa-solid fa-paper-plane me-1"></i> Gửi
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mở tệp tin PDF trong Iframe Modal Bootstrap
+        function viewPDF(url) {
+            const modal = new bootstrap.Modal(document.getElementById('pdfModal'));
+            const iframe = document.getElementById('pdfFrame');
+            iframe.src = url;
+            modal.show();
+        }
+
+        // Làm sạch bộ nhớ IFrame khi người dùng tắt Modal ẩn
+        document.getElementById('pdfModal').addEventListener('hidden.bs.modal', function () {
+            document.getElementById('pdfFrame').src = '';
+        });
+
+        // Xử lý bộ lọc thông minh Client-side (Real-time Filter)
+        const searchInput = document.getElementById('searchInput');
+        const filterStatus = document.getElementById('filterStatus');
+        const tableRows = document.querySelectorAll('#thesisTableBody tr');
+
+        function filterTable() {
+            const searchTerm = searchInput.value.toLowerCase().trim();
+            const statusFilter = filterStatus.value;
+
+            tableRows.forEach(row => {
+                // Bỏ qua dòng thông báo bảng trống nếu có
+                if (row.classList.contains('empty-row-state')) return;
+
+                const studentName = row.cells[1]?.innerText.toLowerCase() || '';
+                const thesisTitle = row.cells[2]?.innerText.toLowerCase() || '';
+                const rowType = row.getAttribute('data-type') || '';
+
+                const matchesSearch = studentName.includes(searchTerm) || thesisTitle.includes(searchTerm);
+                const matchesFilter = statusFilter === 'all' || rowType === statusFilter;
+
+                if (matchesSearch && matchesFilter) {
+                    row.style.setProperty('display', '', 'important');
+                } else {
+                    row.style.setProperty('display', 'none', 'important');
+                }
+            });
+        }
+
+        searchInput.addEventListener('keyup', filterTable);
+        filterStatus.addEventListener('change', filterTable);
+
+        //gửi biên nhận
+        function openReceiptModal(button) {
+            // 1. Trích xuất dữ liệu từ các thẻ th:data-* của nút vừa click
+            const docId = button.getAttribute('data-doc-id');
+            const studentName = button.getAttribute('data-student-name');
+            const proposalTitle = button.getAttribute('data-proposal-title');
+
+            // 2. Gán giá trị vào các thẻ tương ứng trong Modal Popup
+            document.getElementById('modalDocumentId').value = docId;
+            document.getElementById('modalStudentName').innerText = studentName;
+            document.getElementById('modalProposalTitle').innerText = proposalTitle;
+
+            // 3. Khởi tạo và hiển thị Modal lên màn hình
+            const receiptModal = new bootstrap.Modal(document.getElementById('receiptModal'));
+            receiptModal.show();
+        }
+
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

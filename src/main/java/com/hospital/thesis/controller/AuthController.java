@@ -23,9 +23,9 @@ public class AuthController {
 
     @PostMapping("/do-login")
     public String doLogin(@RequestParam String userName,
-                          @RequestParam String password,
-                          HttpSession session,
-                          Model model) {
+            @RequestParam String password,
+            HttpSession session,
+            Model model) {
 
         User user = userService.checkLogin(userName, password);
 
@@ -59,6 +59,15 @@ public class AuthController {
 
             default:
                 return "redirect:/";
-            }
+        }
+    }
+
+    // THÊM CHỨC NĂNG ĐĂNG XUẤT VÀO ĐÂY
+    @GetMapping("/logout")
+    public String logout(HttpSession session) {
+        if (session != null) {
+            session.invalidate(); // Hủy và xóa sạch dữ liệu người dùng trong phiên làm việc hiện tại
+        }
+        return "redirect:/login?logout=true"; // Điều hướng an toàn quay về trang đăng nhập
     }
 }

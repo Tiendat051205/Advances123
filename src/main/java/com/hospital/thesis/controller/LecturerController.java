@@ -1,4 +1,3 @@
-
 package com.hospital.thesis.controller;
 
 import com.hospital.thesis.entity.*;
@@ -22,8 +21,13 @@ public class LecturerController {
     @Autowired
     private LecturerRepository lecturerRepository;
 
-    @GetMapping("/page")
-    public String lecturerPage(HttpSession session, Model model) {
+    @GetMapping({"/page","/lecturePage"})
+    public String lecturerPage(
+            @RequestParam(required = false) Integer proposalId,
+            @RequestParam(required = false) String studentName,
+            @RequestParam(required = false) String status,
+            HttpSession session, 
+            Model model) {
 
         User user = (User) session.getAttribute("currentUser");
 
@@ -46,8 +50,29 @@ public class LecturerController {
             return "lecturer/lecturePage";
         }
 
-        // Lấy các đề nghị có giảng viên hướng dẫn là tôi
-        List<ResearchProposal> proposals = proposalRepository.findByLecturer_LecturerID(lecturer.getLecturerID());
+        // Chuyển đổi trạng thái từ chuỗi String sang Enum một cách an toàn
+        ResearchProposal.ProposalStatus enumStatus = null;
+        if (status != null && !status.trim().isEmpty()) {
+            try {
+                enumStatus = ResearchProposal.ProposalStatus.valueOf(status);
+            } catch (IllegalArgumentException e) {
+                // Nếu chuỗi không khớp với Enum nào, bỏ qua bộ lọc trạng thái
+                enumStatus = null; 
+            }
+        }
+
+        // Thực hiện tìm kiếm thông qua bộ lọc mới
+        List<ResearchProposal> proposals = proposalRepository.findByFilters(
+                lecturer.getLecturerID(), 
+                proposalId, 
+                studentName, 
+                enumStatus
+        );
+
+        // Đẩy lại dữ liệu chuỗi cũ (status) lên giao diện để Thymeleaf giữ trạng thái selected
+        model.addAttribute("proposalId", proposalId);
+        model.addAttribute("studentName", studentName);
+        model.addAttribute("status", status);
 
         model.addAttribute("user", user);
         model.addAttribute("lecturer", lecturer);
@@ -56,10 +81,30 @@ public class LecturerController {
         return "lecturer/lecturePage";
     }
 
+    //hàm trả về chi tiết form giấy đề nghị
+    @GetMapping("/detail/{id}")
+    public String viewProposalDetail(@PathVariable Integer id, Model model, HttpSession session) {
+        User user = (User) session.getAttribute("currentUser");
+        if (user == null || user.getUserRole() != User.Role.lecturer) {
+            return "redirect:/login";
+        }
+
+        // Lấy thông tin chi tiết đề tài từ database
+        ResearchProposal proposal = proposalRepository.findById(id)
+            .orElse(null);
+
+        if (proposal == null) {
+            model.addAttribute("error", "Không tìm thấy đề tài!");
+            return "redirect:/lecturer/page";
+        }
+
+        model.addAttribute("proposal", proposal);
+        return "lecturer/proposal-detail :: detailContent"; // Sử dụng fragment "detailContent" từ proposal-detail.html
+    }
+
     @PostMapping("/approve/{id}")
     public String approveProposal(@PathVariable Integer id, HttpSession session) {
         User user = (User) session.getAttribute("currentUser");
-        
         if (user == null || user.getUserRole() != User.Role.lecturer) {
             return "redirect:/login";
         }
@@ -75,9 +120,7 @@ public class LecturerController {
     }
 
     @PostMapping("/reject/{id}")
-    public String rejectProposal(@PathVariable Integer id, 
-                                  @RequestParam(required = false) String reason,
-                                  HttpSession session) {
+    public String rejectProposal(@PathVariable Integer id, @RequestParam(required = false) String reason, HttpSession session) {
         User user = (User) session.getAttribute("currentUser");
         
         if (user == null || user.getUserRole() != User.Role.lecturer) {

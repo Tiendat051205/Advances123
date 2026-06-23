@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <title>Giảng viên - Danh sách luận văn</title>
@@ -12,11 +13,11 @@
         .thesis-card {
             background: white;
             border-radius: 12px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
             overflow: hidden;
             margin-bottom: 30px;
         }
-        
+
         .thesis-card-header {
             background: linear-gradient(135deg, #1a472a 0%, #2d6a4f 100%);
             color: white;
@@ -24,16 +25,16 @@
             font-weight: 600;
             font-size: 18px;
         }
-        
+
         .thesis-card-header i {
             margin-right: 10px;
         }
-        
+
         .thesis-table {
             width: 100%;
             margin-bottom: 0;
         }
-        
+
         .thesis-table th {
             background: #f8f9fa;
             color: #1a472a;
@@ -41,12 +42,12 @@
             padding: 15px;
             border-bottom: 2px solid #dee2e6;
         }
-        
+
         .thesis-table td {
             padding: 15px;
             vertical-align: middle;
         }
-        
+
         .badge-pending {
             background: #fff3cd;
             color: #856404;
@@ -55,7 +56,7 @@
             font-size: 12px;
             font-weight: 600;
         }
-        
+
         .badge-approved {
             background: #d4edda;
             color: #155724;
@@ -64,7 +65,7 @@
             font-size: 12px;
             font-weight: 600;
         }
-        
+
         .badge-rejected {
             background: #f8d7da;
             color: #721c24;
@@ -73,7 +74,7 @@
             font-size: 12px;
             font-weight: 600;
         }
-        
+
         .btn-download {
             background: #28a745;
             color: white;
@@ -85,13 +86,13 @@
             text-decoration: none;
             display: inline-block;
         }
-        
+
         .btn-download:hover {
             background: #218838;
             transform: translateY(-2px);
             color: white;
         }
-        
+
         .btn-view {
             background: #17a2b8;
             color: white;
@@ -104,62 +105,62 @@
             display: inline-block;
             margin-right: 5px;
         }
-        
+
         .btn-view:hover {
             background: #138496;
             transform: translateY(-2px);
             color: white;
         }
-        
+
         .empty-state {
             text-align: center;
             padding: 60px;
             color: #999;
         }
-        
+
         .empty-state i {
             font-size: 60px;
             margin-bottom: 20px;
             color: #ddd;
         }
-        
+
         .file-info {
             font-size: 12px;
             color: #666;
             margin-top: 5px;
         }
-        
+
         .file-info i {
             margin-right: 5px;
         }
-        
+
         .modal-pdf {
             width: 90%;
             max-width: 1200px;
         }
-        
+
         .modal-pdf .modal-body {
             padding: 0;
             height: 80vh;
         }
-        
+
         .modal-pdf iframe {
             width: 100%;
             height: 100%;
             border: none;
         }
-        
+
         .search-box {
             margin-bottom: 20px;
         }
-        
+
         .search-box input {
             border: 2px solid #e1e1e1;
             border-radius: 8px;
             padding: 10px 15px;
             width: 300px;
         }
-        
+
         .filter-box {
             display: flex;
             justify-content: space-between;
@@ -168,33 +169,33 @@
             flex-wrap: wrap;
             gap: 15px;
         }
-        
+
         .stats-card {
             background: white;
             border-radius: 10px;
             padding: 15px 20px;
             text-align: center;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
             flex: 1;
             min-width: 150px;
         }
-        
+
         .stats-number {
             font-size: 28px;
             font-weight: bold;
             color: #1a472a;
         }
-        
+
         .stats-label {
             color: #666;
             font-size: 14px;
         }
     </style>
 </head>
+
 <body>
     <div class="container-fluid">
         <div class="row">
-            <!-- Sidebar -->
             <div class="col-md-3 col-lg-2 px-0 sidebar">
                 <div class="user-info">
                     <div class="user-avatar">
@@ -204,38 +205,27 @@
                     <div class="user-role">Giảng viên hướng dẫn</div>
                 </div>
                 <div class="nav-menu">
-                    <div class="nav-item">
-                        <i class="fas fa-list"></i> Quản lý luận án
-                    </div>
-                    <div class="nav-item active">
-                        <i class="fas fa-file-pdf"></i> Luận văn học viên
-                    </div>
-                    <div class="nav-item">
-                        <i class="fas fa-calendar-alt"></i> Lịch hướng dẫn
-                    </div>
-                    <div class="nav-item">
-                        <i class="fas fa-user"></i> Thông tin cá nhân
-                    </div>
-                    <div class="nav-item">
-                        <i class="fas fa-sign-out-alt"></i> Đăng xuất
-                    </div>
+                    <div class="nav-item" data-url="/lecturer/page"><i class="fas fa-list"></i> Quản lý giấy đề nghị</div>
+                    <div class="nav-item active" data-url="/lecturer/thesis-list"><i class="fas fa-book"></i> Luận văn
+                        học viên</div>
+                    <div class="nav-item" data-url="/lecturer/schedule/list"><i class="fas fa-calendar-alt"></i> Lịch
+                        bảo vệ đề cương</div>
+                    <div class="nav-item mt-auto text-danger" data-url="/logout"><i class="fas fa-sign-out-alt"></i>
+                        Đăng xuất</div>
                 </div>
             </div>
-            
-            <!-- Main Content -->
+
             <div class="col-md-9 col-lg-10 main-content">
                 <div class="page-header">
                     <h2><i class="fas fa-file-pdf"></i> Luận văn học viên</h2>
                     <p class="text-muted mb-0">Danh sách luận văn đã được gửi đến bạn</p>
                 </div>
-                
-                <!-- Thông báo -->
+
                 <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
                     <i class="fas fa-check-circle"></i> <span th:text="${success}"></span>
                     <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                 </div>
-                
-                <!-- Thống kê -->
+
                 <div class="d-flex gap-3 mb-4 flex-wrap">
                     <div class="stats-card">
                         <div class="stats-number" th:text="${#lists.size(documents)}">0</div>
@@ -250,11 +240,11 @@
                         <div class="stats-label">Bản nháp</div>
                     </div>
                 </div>
-                
-                <!-- Tìm kiếm -->
+
                 <div class="filter-box">
                     <div class="search-box">
-                        <input type="text" id="searchInput" class="form-control" placeholder="🔍 Tìm kiếm theo học viên hoặc đề tài...">
+                        <input type="text" id="searchInput" class="form-control"
+                            placeholder="🔍 Tìm kiếm theo học viên hoặc đề tài...">
                     </div>
                     <div>
                         <select id="filterStatus" class="form-select" style="width: auto; display: inline-block;">
@@ -264,8 +254,7 @@
                         </select>
                     </div>
                 </div>
-                
-                <!-- Danh sách luận văn -->
+
                 <div class="thesis-card">
                     <div class="thesis-card-header">
                         <i class="fas fa-file-pdf"></i> Danh sách luận văn
@@ -276,9 +265,9 @@
                                 <tr>
                                     <th>STT</th>
                                     <th>Học viên</th>
-                                    <th>Đề tài luận án</th>
+                                    <th>Đề tài luận văn</th>
                                     <th>File luận văn</th>
-                                    <th>Loại</th>
+                                    <th>Phân Loại</th>
                                     <th>Ngày nộp</th>
                                     <th>Ghi chú</th>
                                     <th>Thao tác</th>
@@ -291,7 +280,8 @@
                                         Chưa có luận văn nào được gửi đến bạn
                                     </td>
                                 </tr>
-                                <tr th:each="doc, stat : ${documents}" th:data-type="${doc.isFinal ? 'final' : 'draft'}">
+                                <tr th:each="doc, stat : ${documents}"
+                                    th:data-type="${doc.isFinal ? 'final' : 'draft'}">
                                     <td th:text="${stat.count}"></td>
                                     <td th:text="${doc.student != null ? doc.student.fullName : 'N/A'}"></td>
                                     <td>
@@ -301,8 +291,8 @@
                                         <i class="fas fa-file-pdf text-danger"></i>
                                         <span th:text="${doc.originalName}"></span>
                                         <div class="file-info">
-                                            <i class="fas fa-database"></i> 
-                                            <span th:text="${#numbers.formatDecimal(doc.fileSize / 1024, 0, 'COMMA')} + ' KB'"></span>
+                                            <i class="fas fa-database"></i>
+                                            <span th:text="${doc.fileSize / 1024} + ' KB'"></span>
                                         </div>
                                     </td>
                                     <td>
@@ -313,15 +303,21 @@
                                             <i class="fas fa-pen"></i> Bản nháp
                                         </span>
                                     </td>
-                                    <td th:text="${#temporals.format(doc.submittedAt, 'dd/MM/yyyy HH:mm')}"></td>
-                                    <td>
-                                        <span th:text="${doc.notes != null ? doc.notes : 'Không có ghi chú'}" class="text-muted small"></span>
+                                    <td
+                                        th:text="${doc.submittedAt != null ? #temporals.format(doc.submittedAt, 'dd/MM/yyyy HH:mm') : 'Chưa xác định'}">
                                     </td>
                                     <td>
-                                        <a th:href="@{/lecturer/download/{id}(id=${doc.documentId})}" class="btn-download" target="_blank">
+                                        <span th:text="${doc.notes != null ? doc.notes : 'Không có ghi chú'}"
+                                            class="text-muted small"></span>
+                                    </td>
+                                    <td>
+                                        <a th:href="@{/lecturer/download/{id}(id=${doc.documentId})}"
+                                            class="btn-download" target="_blank">
                                             <i class="fas fa-download"></i> Tải xuống
                                         </a>
-                                        <button type="button" class="btn-view" th:onclick="viewPDF('@{/lecturer/download/{id}(id=${doc.documentId})}')">
+                                        <button type="button" class="btn-view"
+                                            th:attr="data-url=@{/lecturer/download/{id}(id=${doc.documentId})}"
+                                            onclick="viewPDF(this.getAttribute('data-url'))">
                                             <i class="fas fa-eye"></i> Xem
                                         </button>
                                     </td>
@@ -333,8 +329,7 @@
             </div>
         </div>
     </div>
-    
-    <!-- Modal xem PDF -->
+
     <div class="modal fade" id="pdfModal" tabindex="-1">
         <div class="modal-dialog modal-pdf modal-lg">
             <div class="modal-content">
@@ -351,7 +346,7 @@
             </div>
         </div>
     </div>
-    
+
     <script>
         // Xem PDF trong modal
         function viewPDF(url) {
@@ -360,31 +355,31 @@
             iframe.src = url;
             modal.show();
         }
-        
+
         // Đóng modal khi đóng, clear iframe
-        document.getElementById('pdfModal').addEventListener('hidden.bs.modal', function() {
+        document.getElementById('pdfModal').addEventListener('hidden.bs.modal', function () {
             document.getElementById('pdfFrame').src = '';
         });
-        
+
         // Tìm kiếm và lọc
         const searchInput = document.getElementById('searchInput');
         const filterStatus = document.getElementById('filterStatus');
         const tableRows = document.querySelectorAll('#thesisTableBody tr');
-        
+
         function filterTable() {
             const searchTerm = searchInput.value.toLowerCase();
             const statusFilter = filterStatus.value;
-            
+
             tableRows.forEach(row => {
                 if (row.cells.length === 1 && row.classList.contains('empty-state')) return;
-                
+
                 const studentName = row.cells[1]?.innerText.toLowerCase() || '';
                 const thesisTitle = row.cells[2]?.innerText.toLowerCase() || '';
                 const rowType = row.getAttribute('data-type') || '';
-                
+
                 let matchesSearch = studentName.includes(searchTerm) || thesisTitle.includes(searchTerm);
                 let matchesFilter = statusFilter === 'all' || rowType === statusFilter;
-                
+
                 if (matchesSearch && matchesFilter) {
                     row.style.display = '';
                 } else {
@@ -392,27 +387,26 @@
                 }
             });
         }
-        
+
         searchInput.addEventListener('keyup', filterTable);
         filterStatus.addEventListener('change', filterTable);
-        
-        // Xử lý click menu
-        document.querySelectorAll('.nav-item').forEach((item) => {
-            item.addEventListener('click', function() {
-                const text = this.innerText.trim();
-                if (text === 'Quản lý luận án') {
-                    window.location.href = '/lecturer/lecturePage';
-                }
-                else if (text === 'Luận văn học viên') {
-                    window.location.href = '/lecturer/thesis-list';
-                }
-                else if (text === 'Đăng xuất') {
-                    window.location.href = '/logout';
+
+        // Xử lý click menu đồng bộ
+        document.querySelectorAll('.nav-item').forEach(function (item) {
+            item.addEventListener('click', function () {
+                const url = this.getAttribute('data-url');
+                if (url && url !== '#') {
+                    if (this.classList.contains('text-danger')) {
+                        if (confirm('Bạn có chắc chắn muốn đăng xuất?')) window.location.href = url;
+                    } else {
+                        window.location.href = url;
+                    }
                 }
             });
         });
     </script>
-    
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
+
 </html>

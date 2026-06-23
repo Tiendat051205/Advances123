@@ -1,13 +1,48 @@
 <!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
-    <title>Giảng viên - Quản lý luận án</title>
+    <title>Giảng viên - Quản lý giấy đề nghị</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/css/lecturer.css}">
+    <style>
+        /* CSS bổ sung để đồng bộ khối tìm kiếm giống trang lịch bảo vệ */
+        .filter-card {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            padding: 20px;
+            margin-bottom: 25px;
+            border: 1px solid #eef2f5;
+        }
+
+        .btn-filter {
+            background-color: #198754;
+            color: white;
+            transition: all 0.2s;
+        }
+
+        .btn-filter:hover {
+            background-color: #157347;
+            color: white;
+            box-shadow: 0 4px 12px rgba(25, 135, 84, 0.2);
+        }
+
+        .btn-clear {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .btn-clear:hover {
+            background-color: #5c636a;
+            color: white;
+        }
+    </style>
 </head>
+
 <body>
     <div class="container-fluid">
         <div class="row">
@@ -18,32 +53,65 @@
                     <div class="user-role">Giảng viên hướng dẫn</div>
                 </div>
                 <div class="nav-menu">
-                    <div class="nav-item active"><i class="fas fa-list"></i> Quản lý luận án</div>
-                    <div class="nav-item" data-page="thesis">
-                        <i class="fas fa-file-pdf"></i> Luận văn học viên
+                    <div class="nav-item active" data-url="/lecturer/page"><i class="fas fa-list"></i> Quản lý giấy đề nghị
                     </div>
-                    <div class="nav-item"><i class="fas fa-calendar-alt"></i> Lịch hướng dẫn</div>
-                    <div class="nav-item"><i class="fas fa-user"></i> Thông tin cá nhân</div>
-                    <div class="nav-item"><i class="fas fa-sign-out-alt"></i> Đăng xuất</div>
+                    <div class="nav-item" data-url="/lecturer/thesis-list"><i class="fas fa-book"></i> Luận văn học viên
+                    </div>
+                    <div class="nav-item" data-url="/lecturer/schedule/list"><i class="fas fa-calendar-alt"></i> Lịch
+                        bảo vệ đề cương</div>
+                    <div class="nav-item mt-auto text-danger" data-url="/logout"><i class="fas fa-sign-out-alt"></i>
+                        Đăng xuất</div>
                 </div>
             </div>
-            
+
             <div class="col-md-9 col-lg-10 main-content">
                 <div class="page-header">
-                    <h2><i class="fas fa-chalkboard-teacher"></i> Quản lý luận án</h2>
+                    <h2><i class="fas fa-chalkboard-teacher"></i> Quản lý giấy đề nghị</h2>
                 </div>
-                
+
                 <div th:if="${error}" class="alert alert-danger">
                     <i class="fas fa-exclamation-triangle"></i> <span th:text="${error}"></span>
                 </div>
-                
+
                 <div id="successAlert" class="alert alert-success" style="display:none;">
                     <i class="fas fa-check-circle"></i> <span id="alertMessage"></span>
                 </div>
-                
+
+                <div class="filter-card">
+                    <form th:action="@{/lecturer/page}" method="get" class="row g-3 align-items-end">
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold small text-muted"><i class="fas fa-hashtag me-1"></i> Mã đề
+                                nghị:</label>
+                            <input type="number" name="proposalId" class="form-control" placeholder="Nhập mã..."
+                                th:value="${proposalId}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small text-muted"><i class="fas fa-user me-1"></i> Tên học
+                                viên:</label>
+                            <input type="text" name="studentName" class="form-control"
+                                placeholder="Nhập tên học viên..." th:value="${studentName}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold small text-muted"><i class="fas fa-toggle-on me-1"></i>
+                                Trạng thái:</label>
+                            <select name="status" class="form-select">
+                                <option value="">-- Tất cả trạng thái --</option>
+                                <option value="Pending" th:selected="${status == 'Pending'}">Chờ duyệt</option>
+                                <option value="Approved" th:selected="${status == 'Approved'}">Đã duyệt</option>
+                                <option value="Rejected" th:selected="${status == 'Rejected'}">Từ chối</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2 d-flex gap-2">
+                            <button type="submit" class="btn btn-filter w-100"><i class="fas fa-search me-1"></i>
+                                Tìm kiếm</button>
+                            <a th:href="@{/lecturer/page}" class="btn btn-clear"><i class="fas fa-undo"></i></a>
+                        </div>
+                    </form>
+                </div>
+
                 <div class="requests-card">
                     <div class="card-header">
-                        <i class="fas fa-file-alt"></i> Danh sách luận án đăng ký
+                        <i class="fas fa-file-alt"></i> Danh sách đề tài đăng ký
                     </div>
                     <div class="table-responsive">
                         <table class="table">
@@ -61,32 +129,43 @@
                             </thead>
                             <tbody>
                                 <tr th:if="${proposals == null or proposals.isEmpty()}">
-                                    <td colspan="8" class="text-center text-muted">Chưa có đề nghị luận án nào</td>
+                                    <td colspan="8" class="text-center text-muted py-4">Không có giấy đề nghị nào được gửi
+                                    </td>
                                 </tr>
                                 <tr th:each="p : ${proposals}">
                                     <td th:text="${p.proposalID}"></td>
                                     <td th:text="${p.student != null ? p.student.fullName : 'N/A'}"></td>
-                                    <td><a th:href="@{/lecturer/detail/{id}(id=${p.proposalID})}" th:text="${p.title}"></a></td>
+                                    <td><a href="#" th:onclick="'loadProposalDetail(' + ${p.proposalID} + ')'"
+                                            th:text="${p.title}">
+                                        </a></td>
                                     <td th:text="${p.researchType}"></td>
                                     <td th:text="${p.researchMethod}"></td>
                                     <td th:text="${#temporals.format(p.submittedAt, 'dd/MM/yyyy HH:mm')}"></td>
                                     <td>
-                                        <span th:if="${p.proposalStatus.name() == 'Pending'}" class="status-badge status-pending">Chờ duyệt</span>
-                                        <span th:if="${p.proposalStatus.name() == 'Approved'}" class="status-badge status-approved">Đã duyệt</span>
-                                        <span th:if="${p.proposalStatus.name() == 'Rejected'}" class="status-badge status-rejected">Từ chối</span>
+                                        <span th:if="${p.proposalStatus.name() == 'Pending'}"
+                                            class="status-badge status-pending">Chờ duyệt</span>
+                                        <span th:if="${p.proposalStatus.name() == 'Approved'}"
+                                            class="status-badge status-approved">Đã duyệt</span>
+                                        <span th:if="${p.proposalStatus.name() == 'Rejected'}"
+                                            class="status-badge status-rejected">Từ chối</span>
                                     </td>
                                     <td>
                                         <div th:if="${p.proposalStatus.name() == 'Pending'}">
-                                            <form th:action="@{/lecturer/approve/{id}(id=${p.proposalID})}" method="post" style="display:inline;">
-                                                <button type="submit" class="btn-approve" onclick="return confirm('Duyệt đề nghị này?')">
+                                            <form th:action="@{/lecturer/approve/{id}(id=${p.proposalID})}"
+                                                method="post" style="display:inline;">
+                                                <button type="submit" class="btn-approve"
+                                                    onclick="return confirm('Duyệt đề nghị này?')">
                                                     <i class="fas fa-check"></i> Duyệt
                                                 </button>
                                             </form>
-                                            <button type="button" class="btn-reject" th:onclick="showRejectModal('lecturer/reject/' + ${p.proposalID})">
+                                            <button type="button" class="btn-reject"
+                                                th:onclick="|showRejectModal('lecturer/reject/${p.proposalID}')|">
                                                 <i class="fas fa-times"></i> Từ chối
                                             </button>
                                         </div>
-                                        <span th:unless="${p.proposalStatus.name() == 'Pending'}">Đã xử lý</span>
+                                        <span th:unless="${p.proposalStatus.name() == 'Pending'}"
+                                            class="text-muted small"><i
+                                                class="fas fa-check-double text-success me-1"></i>Đã xử lý</span>
                                     </td>
                                 </tr>
                             </tbody>
@@ -96,7 +175,21 @@
             </div>
         </div>
     </div>
-    
+
+    <div class="modal fade" id="detailModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Chi tiết đề nghị nghiên cứu</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="modalContent">
+                    <p>Đang tải dữ liệu...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="modal fade" id="rejectModal" tabindex="-1">
         <div class="modal-dialog">
             <div class="modal-content">
@@ -118,272 +211,44 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    
+
     <script>
-        // Giảng viên hiện tại (sẽ thay bằng session sau)
-        const currentTeacher = "PGS.TS. Trần Thị Mai";
-        
-        // Lấy danh sách đề nghị từ localStorage
-        let allRequests = JSON.parse(localStorage.getItem('thesisRequests')) || [];
-        
-        // Lọc chỉ hiển thị đề nghị có tên giảng viên trùng với giảng viên hiện tại
-        let requests = allRequests.filter(req => req.giangVien === currentTeacher);
-        
-        // Hàm hiển thị thông báo
-        function showAlert(message, isError = false) {
-            const alert = document.getElementById('successAlert');
-            const alertMessage = document.getElementById('alertMessage');
-            alertMessage.textContent = message;
-            alert.style.display = 'block';
-            if (isError) {
-                alert.style.background = '#f8d7da';
-                alert.style.color = '#721c24';
-            } else {
-                alert.style.background = '#d4edda';
-                alert.style.color = '#155724';
-            }
-            setTimeout(() => {
-                alert.style.display = 'none';
-                alert.style.background = '#d4edda';
-                alert.style.color = '#155724';
-            }, 3000);
-        }
-        
-        // Hàm cập nhật thống kê
-        function updateStats() {
-            const pendingCount = requests.filter(r => r.trangThai === 'pending').length;
-            const approvedCount = requests.filter(r => r.trangThai === 'approved').length;
-            const rejectedCount = requests.filter(r => r.trangThai === 'rejected').length;
-            
-            const pendingElem = document.getElementById('pendingCount');
-            const approvedElem = document.getElementById('approvedCount');
-            const rejectedElem = document.getElementById('rejectedCount');
-            
-            if (pendingElem) pendingElem.textContent = pendingCount;
-            if (approvedElem) approvedElem.textContent = approvedCount;
-            if (rejectedElem) rejectedElem.textContent = rejectedCount;
-        }
-        
-        // Hàm hiển thị danh sách
-        function displayRequests(filterText = '') {
-            const tbody = document.getElementById('requestsTableBody');
-            if (!tbody) {
-                updateStats();
-                return;
-            }
-            
-            let filteredRequests = requests;
-            
-            if (filterText) {
-                filteredRequests = requests.filter(req => 
-                    req.tenDeTai.toLowerCase().includes(filterText.toLowerCase()) ||
-                    (req.studentName && req.studentName.toLowerCase().includes(filterText.toLowerCase()))
-                );
-            }
-            
-            if (filteredRequests.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="9" class="empty-state">
-                    <i class="fas fa-inbox"></i><br>
-                    Không có đề nghị luận án nào
-                </td></tr>`;
-                updateStats();
-                return;
-            }
-            
-            tbody.innerHTML = '';
-            filteredRequests.forEach(request => {
-                const row = tbody.insertRow();
-                row.insertCell(0).innerHTML = request.studentName || 'Nguyễn Văn A';
-                row.insertCell(1).innerHTML = `<a href="#" class="view-detail" data-id="${request.id}">${request.tenDeTai}</a>`;
-                row.insertCell(2).innerHTML = request.loaiDeTai;
-                row.insertCell(3).innerHTML = request.diaDiem;
-                row.insertCell(4).innerHTML = request.khoaPhong;
-                row.insertCell(5).innerHTML = `${request.tgBatDau}<br><small>đến ${request.tgKetThuc}</small>`;
-                row.insertCell(6).innerHTML = request.ppNghienCuu;
-                row.insertCell(7).innerHTML = getStatusBadge(request.trangThai);
-                row.insertCell(8).innerHTML = getActionButtons(request);
-            });
-            
-            // Gắn sự kiện xem chi tiết
-            document.querySelectorAll('.view-detail').forEach(link => {
-                link.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    const id = parseInt(this.getAttribute('data-id'));
-                    showDetail(id);
+        function loadProposalDetail(id) {
+            var myModal = new bootstrap.Modal(document.getElementById('detailModal'));
+            myModal.show();
+            fetch('/lecturer/detail/' + id)
+                .then(response => response.text())
+                .then(data => {
+                    document.getElementById('modalContent').innerHTML = data;
                 });
-            });
-            
-            updateStats();
         }
-        
-        // Hàm lấy badge trạng thái
-        function getStatusBadge(status) {
-            switch(status) {
-                case 'pending':
-                    return '<span class="status-badge status-pending"><i class="fas fa-clock"></i> Chờ duyệt</span>';
-                case 'approved':
-                    return '<span class="status-badge status-approved"><i class="fas fa-check"></i> Đã duyệt</span>';
-                case 'rejected':
-                    return '<span class="status-badge status-rejected"><i class="fas fa-times"></i> Từ chối</span>';
-                default:
-                    return '<span class="status-badge status-pending">Chờ duyệt</span>';
-            }
-        }
-        
-        // Hàm lấy nút thao tác
-        function getActionButtons(request) {
-            if (request.trangThai === 'pending') {
-                return `
-                    <button class="btn-approve" onclick="approveRequest(${request.id})">
-                        <i class="fas fa-check"></i> Duyệt
-                    </button>
-                    <button class="btn-reject" onclick="showRejectModalLocal(${request.id})">
-                        <i class="fas fa-times"></i> Từ chối
-                    </button>
-                `;
-            } else if (request.trangThai === 'approved') {
-                return '<span class="text-success"><i class="fas fa-check-circle"></i> Đã duyệt</span>';
-            } else {
-                return '<span class="text-danger"><i class="fas fa-times-circle"></i> Đã từ chối</span>';
-            }
-        }
-        
-        // Hàm duyệt đề nghị
-        function approveRequest(id) {
-            if (confirm('Bạn có chắc chắn muốn DUYỆT đề nghị luận án này?')) {
-                const index = allRequests.findIndex(r => r.id === id);
-                if (index !== -1) {
-                    allRequests[index].trangThai = 'approved';
-                    localStorage.setItem('thesisRequests', JSON.stringify(allRequests));
-                    
-                    requests = allRequests.filter(req => req.giangVien === currentTeacher);
-                    
-                    const searchInput = document.getElementById('searchInput');
-                    displayRequests(searchInput ? searchInput.value : '');
-                    showAlert('Đã duyệt đề nghị luận án thành công!');
-                }
-            }
-        }
-        
-        // Hàm từ chối đề nghị
-        function rejectRequest(id, reason) {
-            const index = allRequests.findIndex(r => r.id === id);
-            if (index !== -1) {
-                allRequests[index].trangThai = 'rejected';
-                allRequests[index].rejectReason = reason;
-                localStorage.setItem('thesisRequests', JSON.stringify(allRequests));
-                
-                requests = allRequests.filter(req => req.giangVien === currentTeacher);
-                
-                const searchInput = document.getElementById('searchInput');
-                displayRequests(searchInput ? searchInput.value : '');
-                showAlert('Đã từ chối đề nghị luận án!');
-            }
-        }
-        
-        // Hiển thị modal nhập lý do từ chối (dùng cho local)
-        function showRejectModalLocal(id) {
-            const reason = prompt('Vui lòng nhập lý do từ chối:', 'Đề tài chưa phù hợp với chuyên môn hướng dẫn');
-            if (reason && reason.trim()) {
-                rejectRequest(id, reason.trim());
-            } else if (reason === '') {
-                alert('Vui lòng nhập lý do từ chối!');
-            }
-        }
-        
-        // Hiển thị chi tiết luận án
-        function showDetail(id) {
-            const request = allRequests.find(r => r.id === id);
-            if (request) {
-                const modal = new bootstrap.Modal(document.getElementById('detailModal'));
-                const detailContent = document.getElementById('detailContent');
-                
-                if (detailContent) {
-                    detailContent.innerHTML = `
-                        <div class="row">
-                            <div class="col-md-6">
-                                <p><strong>📝 Tên đề tài:</strong> ${request.tenDeTai}</p>
-                                <p><strong>👨‍🏫 Giảng viên:</strong> ${request.giangVien}</p>
-                                <p><strong>📚 Loại đề tài:</strong> ${request.loaiDeTai}</p>
-                                <p><strong>📍 Địa điểm NC:</strong> ${request.diaDiem}</p>
-                                <p><strong>🏥 Khoa/Phòng:</strong> ${request.khoaPhong}</p>
-                            </div>
-                            <div class="col-md-6">
-                                <p><strong>👥 Đối tượng:</strong> ${request.doiTuong}</p>
-                                <p><strong>📅 Thời gian bắt đầu:</strong> ${request.tgBatDau}</p>
-                                <p><strong>📅 Thời gian kết thúc:</strong> ${request.tgKetThuc}</p>
-                                <p><strong>🔬 Phương pháp NC:</strong> ${request.ppNghienCuu}</p>
-                                <p><strong>📊 Trạng thái:</strong> ${getStatusBadge(request.trangThai)}</p>
-                            </div>
-                        </div>
-                        <hr>
-                        <div class="row">
-                            <div class="col-12">
-                                <p><strong>📖 Mô tả chi tiết:</strong></p>
-                                <p>${request.moTa || 'Không có mô tả chi tiết'}</p>
-                            </div>
-                        </div>
-                        ${request.rejectReason ? `
-                        <div class="row">
-                            <div class="col-12">
-                                <div class="alert alert-danger">
-                                    <strong><i class="fas fa-exclamation-triangle"></i> Lý do từ chối:</strong><br>
-                                    ${request.rejectReason}
-                                </div>
-                            </div>
-                        </div>
-                        ` : ''}
-                    `;
-                }
-                modal.show();
-            }
-        }
-        
-        // Tìm kiếm
-        const searchInput = document.getElementById('searchInput');
-        if (searchInput) {
-            searchInput.addEventListener('input', function() {
-                displayRequests(this.value);
-            });
-        }
-        
-        // Khởi tạo chạy ban đầu
-        displayRequests();
     </script>
-    
+
     <script>
+        const rejectModalEl = document.getElementById('rejectModal');
+        const rejectModal = new bootstrap.Modal(rejectModalEl);
+
         function showRejectModal(actionUrl) {
-            const modal = new bootstrap.Modal(document.getElementById('rejectModal'));
             const form = document.getElementById('rejectForm');
-            form.action = actionUrl;
-            modal.show();
+            form.action = actionUrl.startsWith('/') ? actionUrl : '/' + actionUrl;
+            rejectModal.show();
         }
-    </script>
-    <script>
-        // ========== XỬ LÝ CLICK MENU ==========
-        document.querySelectorAll('.nav-item').forEach(function(item) {
-            item.addEventListener('click', function() {
-                const text = this.innerText.trim();
-                
-                if (text === 'Luận văn học viên') {
-                    window.location.href = '/lecturer/thesis-list';
-                }
-                else if (text === 'Quản lý luận án') {
-                    window.location.href = '/lecturer/lecturePage';
-                }
-                else if (text === 'Đăng xuất') {
+
+        document.querySelectorAll('.nav-item').forEach(function (item) {
+            item.addEventListener('click', function () {
+                const url = this.getAttribute('data-url');
+                if (!url || url === '#') return;
+
+                if (this.classList.contains('text-danger')) {
                     if (confirm('Bạn có chắc chắn muốn đăng xuất?')) {
-                        window.location.href = '/logout';
+                        window.location.href = url;
                     }
-                }
-                else if (text === 'Lịch hướng dẫn') {
-                    alert('Chức năng đang phát triển!');
-                }
-                else if (text === 'Thông tin cá nhân') {
-                    alert('Chức năng đang phát triển!');
+                } else {
+                    window.location.href = url;
                 }
             });
         });
     </script>
 </body>
+
 </html>

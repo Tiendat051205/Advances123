@@ -2,18 +2,21 @@ package com.hospital.thesis.Repository;
 
 import com.hospital.thesis.entity.ThesisDocument;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.data.jpa.repository.EntityGraph; 
 import java.util.List;
 
 public interface ThesisDocumentRepository extends JpaRepository<ThesisDocument, Integer> {
-    // Lấy tất cả luận văn của một học viên
-    List<ThesisDocument> findByStudent_StudentID(Integer studentID);
     
-    // Lấy tất cả luận văn gửi cho một giảng viên
-    List<ThesisDocument> findByLecturer_LecturerID(Integer lecturerID);
+    @Query("SELECT t FROM ThesisDocument t LEFT JOIN FETCH t.student LEFT JOIN FETCH t.proposal LEFT JOIN FETCH t.lecturer WHERE t.lecturer.lecturerID = :id")
+    List<ThesisDocument> findByLecturer_LecturerID(@Param("id") Integer lecturerID);
     
-    // Lấy luận văn theo đề tài
-    List<ThesisDocument> findByProposal_ProposalID(Integer proposalID);
+    // Sửa phương thức này
+    @Query("SELECT t FROM ThesisDocument t LEFT JOIN FETCH t.student LEFT JOIN FETCH t.proposal LEFT JOIN FETCH t.lecturer WHERE t.student.studentID = :id")
+    List<ThesisDocument> findByStudent_StudentID(@Param("id") Integer studentID);
     
-    // Lấy luận văn cuối cùng (bản chính thức)
-    List<ThesisDocument> findByProposal_ProposalIDAndIsFinalTrue(Integer proposalID);
+    // Sửa phương thức này
+    @Query("SELECT t FROM ThesisDocument t LEFT JOIN FETCH t.student LEFT JOIN FETCH t.proposal LEFT JOIN FETCH t.lecturer WHERE t.proposal.proposalID = :id")
+    List<ThesisDocument> findByProposal_ProposalID(@Param("id") Integer proposalID);
 }

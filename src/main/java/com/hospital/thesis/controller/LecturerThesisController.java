@@ -36,6 +36,12 @@ public class LecturerThesisController {
         Lecturer lecturer = lecturerRepository.findByUser_UserID(user.getUserID()).orElse(null);
         // Lấy tất cả luận văn gửi cho giảng viên này
         List<ThesisDocument> documents = documentRepository.findByLecturer_LecturerID(lecturer.getLecturerID());
+        // LOG ĐỂ KIỂM TRA
+        for (ThesisDocument doc : documents) {
+            if (doc.getStudent() == null) System.out.println("CẢNH BÁO: Luận văn ID " + doc.getDocumentId() + " bị mất liên kết với Student!");
+            if (doc.getProposal() == null) System.out.println("CẢNH BÁO: Luận văn ID " + doc.getDocumentId() + " bị mất liên kết với Proposal!");
+            if (doc.getLecturer() == null) System.out.println("CẢNH BÁO: Luận văn ID " + doc.getDocumentId() + " bị mất liên kết với Lecturer!");       
+        }
         System.out.println("=== DANH SÁCH LUẬN VĂN ===");
         for (ThesisDocument doc : documents) {
             System.out.println("ID: " + doc.getDocumentId());
@@ -44,6 +50,7 @@ public class LecturerThesisController {
             System.out.println("IsFinal: " + doc.getIsFinal());
             System.out.println("---");
         }
+        System.out.println("Số lượng luận văn tìm thấy: " + (documents != null ? documents.size() : "null"));
         model.addAttribute("documents", documents);
         model.addAttribute("lecturer", lecturer);
         return "lecturer/thesis-list";
@@ -56,16 +63,22 @@ public class LecturerThesisController {
             if (document == null) {
                 return ResponseEntity.notFound().build();
             }
-            
+        
             Path filePath = Paths.get(document.getFilePath());
             Resource resource = new UrlResource(filePath.toUri());
-            
+        
+            if (!resource.exists() || !resource.isReadable()) {
+            return ResponseEntity.notFound().build();
+            }
+
             return ResponseEntity.ok()
-                    .header(HttpHeaders.CONTENT_DISPOSITION, 
-                            "attachment; filename=\"" + document.getOriginalName() + "\"")
+                    .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + document.getOriginalName() + "\"")
+                    .header(HttpHeaders.CONTENT_TYPE, "application/pdf")
+                    // Thêm dòng này để trình duyệt biết dung lượng file
+                    .header(HttpHeaders.CONTENT_LENGTH, String.valueOf(resource.contentLength())) 
                     .body(resource);
         } catch (Exception e) {
-            return ResponseEntity.internalServerError().build();
+        return ResponseEntity.internalServerError().build();
         }
     }
 }

@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th=\"http://www.thymeleaf.org\">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Học viên - Đăng ký đề tài</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/student.css}">
+</head>
+
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-3 col-lg-2 px-0 sidebar">
+                <div class="user-info">
+                    <div class="user-avatar"><i class="fas fa-user-graduate"></i></div>
+                    <div class="user-name" th:text="${student != null ? student.fullName : 'Học viên'}"></div>
+                    <div class="user-role">Học viên - NCS</div>
+                </div>
+                <div class="nav-menu">
+                    <div class="nav-item active"><i class="fas fa-file-alt"></i> Đăng ký đề tài</div>
+                    <div class="nav-item"><i class="fas fa-upload"></i> Nộp luận văn</div>
+                    <div class="nav-item"><i class="fas fa-calendar-alt"></i> Lịch bảo vệ</div>
+                    <div class="nav-item"><i class="fas fa-file-invoice"></i> Giấy biên nhận</div>
+                    <div class="nav-item text-danger mt-5"><i class="fas fa-sign-out-alt"></i> Đăng xuất</div>
+                </div>
+            </div>
+
+            <div class="col-md-9 col-lg-10 main-content">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h3 class="fw-bold text-secondary">Hệ thống Quản lý Đăng ký Luận án</h3>
+                    <span class="badge bg-primary px-3 py-2 fs-6"
+                        th:text="'Mã SV: ' + ${student != null ? student.studentID : 'N/A'}"></span>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white py-3">
+                        <h5 class="mb-0"><i class="fas fa-paper-plane me-2"></i>Nộp Giấy Đề Nghị Nghiên Cứu Đề Cương
+                        </h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <div th:if="${param.success}" class="alert alert-success alert-dismissible fade show"
+                            role="alert">
+                            <i class="fas fa-check-circle me-2"></i>Gửi giấy đề nghị thành công! Hoàn thành đăng ký lịch
+                            bảo vệ đề cương.
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+
+                        <form th:action="@{/student/submit-proposal}" method="post" id="thesisForm">
+                            <div class="row">
+                                <div class="col-md-12 mb-3">
+                                    <label class="form-label font-weight-bold">Tên đề tài nghiên cứu <span
+                                            class="text-danger">*</span></label>
+                                    <input type="text" name="tenDeTai" class="form-control"
+                                        placeholder="Nhập đầy đủ tên đề tài..." required>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label font-weight-bold">Giảng viên hướng dẫn <span
+                                            class="text-danger">*</span></label>
+                                    <select name="giangVienId" class="form-select" required>
+                                        <option value="" selected disabled>-- Chọn Giảng viên hướng dẫn --</option>
+                                        <th:block th:each="l : ${lecturers}">
+                                            <option th:value="${l.lecturerID}" th:text="${l.fullName}"></option>
+                                        </th:block>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label font-weight-bold">Loại đề tài <span
+                                            class="text-danger">*</span></label>
+                                    <select name="loaiDeTai" class="form-select" required>
+                                        <option value="" selected disabled>-- Chọn Loại đề tài --</option>
+                                        <option value="Lý thuyết">Đề tài Lý thuyết</option>
+                                        <option value="Ứng dụng">Đề tài Ứng dụng (Thực nghiệm)</option>
+                                        <option value="Phát triển công nghệ">Phát triển công nghệ / Hệ thống</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label font-weight-bold">Khoa / Phòng chuyên môn <span
+                                            class="text-danger">*</span></label>
+                                    <input type="text" name="khoaPhong" class="form-control"
+                                        placeholder="Ví dụ: Điện tử Y sinh, Hệ thống thông tin..." required>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label font-weight-bold">Địa điểm thực hiện nghiên cứu <span
+                                            class="text-danger">*</span></label>
+                                    <input type="text" name="diaDiem" class="form-control"
+                                        placeholder="Ví dụ: Phòng thí nghiệm Lab 402, Bệnh viện..." required>
+                                </div>
+
+                                <div class="col-md-12 mb-3">
+                                    <label class="form-label font-weight-bold">Đối tượng / Phạm vi nghiên cứu <span
+                                            class="text-danger">*</span></label>
+                                    <input type="text" name="doiTuong" class="form-control"
+                                        placeholder="Ví dụ: Dữ liệu tín hiệu ECG, Sinh viên..." required>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label font-weight-bold">Thời gian bắt đầu dự kiến <span
+                                            class="text-danger">*</span></label>
+                                    <input type="date" name="tgBatDau" class="form-control" required>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label font-weight-bold">Thời gian kết thúc dự kiến <span
+                                            class="text-danger">*</span></label>
+                                    <input type="date" name="tgKetThuc" class="form-control" required>
+                                </div>
+
+                                <div class="col-md-12 mb-3">
+                                    <label class="form-label font-weight-bold">Phương pháp nghiên cứu chủ đạo <span
+                                            class="text-danger">*</span></label>
+                                    <textarea name="ppNghienCuu" class="form-control" rows="3"
+                                        placeholder="Mô tả các phương pháp, thuật toán, mô hình dự kiến sử dụng..."
+                                        required></textarea>
+                                </div>
+
+                                <div class="col-md-12 mb-3">
+                                    <label class="form-label font-weight-bold">Mục tiêu / Tóm tắt nội dung đề
+                                        xuất</label>
+                                    <textarea name="moTa" class="form-control" rows="3"
+                                        placeholder="Nhập mục tiêu cụ thể cần đạt được của đề tài (không bắt buộc)..."></textarea>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-end gap-2 mt-3">
+                                <button type="button" class="btn btn-secondary px-4" onclick="this.form.reset()">
+                                    <i class="fas fa-undo-alt me-2"></i>Nhập lại
+                                </button>
+                                <button type="submit" class="btn btn-primary px-4">
+                                    <i class="fas fa-paper-plane me-2"></i>Gửi đề nghị
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header bg-dark text-white py-3">
+                        <h5 class="mb-0"><i class="fas fa-list me-2"></i>Danh sách đề nghị nghiên cứu đã nộp</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="ps-3" style="width: 100px;">ID</th>
+                                        <th>Tên đề tài</th>
+                                        <th style="width: 200px;">Trạng thái</th>
+                                        <th style="width: 200px;" class="pe-3">Ngày gửi</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="p : ${myProposals}">
+                                        <td class="ps-3 fw-bold" th:text="${p.proposalID}"></td>
+                                        <td>
+                                            <a href="#" th:onclick="'loadProposalDetail(' + ${p.proposalID} + ')'"
+                                                th:text="${p.title}"></a>
+                                        </td>
+                                        <td>
+                                            <span th:if="${#strings.toString(p.proposalStatus) == 'Pending'}"
+                                                class="badge bg-warning text-dark px-3 py-2">Chờ duyệt</span>
+                                            <span th:if="${#strings.toString(p.proposalStatus) == 'Approved'}"
+                                                class="badge bg-success px-3 py-2">Đã duyệt</span>
+                                            <span th:if="${#strings.toString(p.proposalStatus) == 'Rejected'}"
+                                                class="badge bg-danger px-3 py-2">Bị từ chối</span>
+                                            <span
+                                                th:if="${#strings.toString(p.proposalStatus) != 'Pending' && #strings.toString(p.proposalStatus) != 'Approved' && #strings.toString(p.proposalStatus) != 'Rejected'}"
+                                                class="badge bg-secondary px-3 py-2"
+                                                th:text="${p.proposalStatus}"></span>
+                                        </td>
+                                        <td class="pe-3 text-muted"
+                                            th:text="${#temporals.format(p.submittedAt, 'dd/MM/yyyy HH:mm')} ?: ${p.submittedAt}">
+                                        </td>
+                                    </tr>
+                                    <tr th:if="${#lists.isEmpty(myProposals)}">
+                                        <td colspan="4" class="text-center py-4 text-muted">Bạn chưa gửi đề nghị nghiên
+                                            cứu nào.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="detailModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Chi tiết đề nghị</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="modalContent">Đang tải...</div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('thesisForm').addEventListener('submit', function (e) {
+            console.log("Đang gửi form đăng ký đề tài...");
+        });
+
+        // Xử lý sự kiện điều hướng cũ giữ nguyên vẹn
+        document.querySelectorAll('.nav-item').forEach((item, index) => {
+            item.addEventListener('click', function () {
+                const text = this.innerText.trim();
+                if (text === 'Nộp luận văn') {
+                    window.location.href = '/student/upload-thesis';
+                }
+                else if (text === 'Đăng ký đề tài') {
+                    window.location.href = '/student/page';
+                }
+                else if (text === 'Lịch bảo vệ') {
+                    window.location.href = '/student/available-schedules';
+                }
+                
+                else if (text === 'Giấy biên nhận') {
+                    window.location.href = '/student/receipts';
+                }
+                else if (text === 'Đăng xuất') {
+                    window.location.href = '/logout';
+                }
+            });
+        });
+    </script>
+    <script>
+        function loadProposalDetail(id) {
+            var myModal = new bootstrap.Modal(document.getElementById('detailModal'));
+            myModal.show();
+
+            fetch('/student/detail/' + id)
+                .then(response => response.text())
+                .then(data => {
+                    document.getElementById('modalContent').innerHTML = data;
+                });
+        }
+    </script>
+</body>
+
+</html>

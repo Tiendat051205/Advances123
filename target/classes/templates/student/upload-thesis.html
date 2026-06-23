@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Học viên - Nộp luận văn</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/student.css}">
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f8f9fa;
+        }
+
+        .card-custom {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            padding: 30px;
+        }
+
+        .form-label {
+            font-weight: 500;
+            color: #1e3c72;
+        }
+
+        .btn-submit {
+            background: #2a5298;
+            color: white;
+            transition: 0.3s;
+        }
+
+        .btn-submit:hover {
+            background: #1e3c72;
+            color: white;
+        }
+
+        /* Style tạo trải nghiệm trực quan cho option bị disabled */
+        select option:disabled {
+            color: #999;
+            background-color: #f0f0f0;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-3 col-lg-2 px-0 sidebar">
+                <div class="user-info">
+                    <div class="user-avatar"><i class="fas fa-user-graduate"></i></div>
+                    <div class="user-name" th:text="${student != null ? student.fullName : 'Học viên'}"></div>
+                    <div class="user-role">Học viên - NCS</div>
+                </div>
+                <div class="nav-menu">
+                    <div class="nav-item"><i class="fas fa-file-alt"></i> Đăng ký đề tài</div>
+                    <div class="nav-item active"><i class="fas fa-upload"></i> Nộp luận văn</div>
+                    <div class="nav-item"><i class="fas fa-calendar-alt"></i> Lịch bảo vệ</div>
+                    <div class="nav-item"><i class="fas fa-file-invoice"></i> Giấy biên nhận</div>
+                    <div class="nav-item text-danger mt-5"><i class="fas fa-sign-out-alt"></i> Đăng xuất</div>
+                </div>
+            </div>
+
+            <div class="col-md-9 col-lg-10 main-content py-4">
+                <div class="container">
+                    <h4 class="text-primary fw-bold mb-4"><i class="fas fa-file-upload me-2"></i>Nộp luận văn chính thức
+                    </h4>
+
+                    <div class="card-custom col-md-8 mx-auto">
+                        <div th:if="${success}" class="alert alert-success"><i class="fas fa-check-circle"></i> <span
+                                th:text="${success}"></span></div>
+                        <div th:if="${error}" class="alert alert-danger"><i class="fas fa-exclamation-circle"></i> <span
+                                th:text="${error}"></span></div>
+
+                        <form th:action="@{/student/upload-thesis}" method="post" enctype="multipart/form-data"
+                            id="uploadForm">
+                            <div class="mb-3">
+                                <label class="form-label">Chọn đề tài đã được duyệt:</label>
+                                <select name="proposalId" class="form-select" required id="proposalSelect">
+                                    <option value="">-- Chọn đề tài --</option>
+                                    <option th:each="p : ${proposals}" th:value="${p.proposalID}"
+                                        th:text="${p.title + ' (GVHD: ' + p.lecturer.fullName + ')'}"></option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Tải lên file luận văn (PDF):</label>
+                                <input type="file" name="file" class="form-control" accept=".pdf" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Ghi chú cho giảng viên:</label>
+                                <textarea name="notes" class="form-control" rows="3"
+                                    placeholder="Nhập ghi chú (nếu có)..."></textarea>
+                            </div>
+
+                            <div class="mb-4">
+                                <div class="form-check">
+                                    <input type="checkbox" name="isFinal" value="true" class="form-check-input"
+                                        id="isFinal">
+                                    <label class="form-check-label text-danger" for="isFinal">Đây là bản chính thức
+                                        (không thể thay đổi)</label>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-between">
+                                <a th:href="@{/student/page}" class="btn btn-outline-secondary"><i
+                                        class="fas fa-arrow-left"></i> Quay lại</a>
+                                <button type="submit" class="btn btn-submit px-4"><i
+                                        class="fas fa-cloud-upload-alt"></i> Nộp luận văn</button>
+                            </div>
+                        </form>
+                        <hr class="my-5">
+
+                        <div class="card-custom mt-4">
+                            <h4 class="mb-3"><i class="fas fa-list"></i> Danh sách luận văn đã nộp</h4>
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Tên file</th>
+                                            <th>Thời gian nộp</th>
+                                            <th>Ghi chú</th>
+                                            <th>Trạng thái</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="doc : ${documents}"
+                                            th:data-proposal-id="${doc.proposal != null ? doc.proposal.proposalID : ''}">
+                                            <td th:text="${doc.originalName}">tên_file.pdf</td>
+                                            <td th:text="${#temporals.format(doc.submittedAt, 'dd/MM/yyyy HH:mm')}">
+                                            </td>
+                                            <td th:text="${doc.notes}"></td>
+                                            <td>
+                                                <span th:if="${doc.isFinal}" class="badge bg-danger">Bản chính
+                                                    thức</span>
+                                                <span th:unless="${doc.isFinal}" class="badge bg-secondary">Bản
+                                                    nháp</span>
+                                            </td>
+                                        </tr>
+                                        <tr th:if="${#lists.isEmpty(documents)}">
+                                            <td colspan="4" class="text-center text-muted">Bạn chưa có luận văn nào được
+                                                nộp.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // 1. Tự động tìm và disable đề tài đã nộp bản chính thức ở bảng danh sách
+            const rows = document.querySelectorAll("table tbody tr[data-proposal-id]");
+            const selectElement = document.getElementById("proposalSelect");
+
+            if (selectElement && rows.length > 0) {
+                rows.forEach(row => {
+                    const badge = row.querySelector(".badge.bg-danger");
+                    // Kiểm tra nếu dòng này có chứa badge trạng thái "Bản chính thức"
+                    if (badge && badge.innerText.includes("Bản chính thức")) {
+                        const proposalId = row.getAttribute("data-proposal-id");
+                        if (proposalId) {
+                            // Tìm option tương ứng trong dropdown <select> và disable nó 
+                            const optionToDisable = selectElement.querySelector(`option[value="${proposalId}"]`);
+                            if (optionToDisable) {
+                                optionToDisable.disabled = true;
+                                optionToDisable.innerText += " (Đã nộp bản chính thức)";
+                            }
+                        }
+                    }
+                });
+            }
+
+            // 2. Xác nhận bảo mật phía Frontend khi bấm nút nộp bản chính thức 
+            const uploadForm = document.getElementById('uploadForm');
+            if (uploadForm) {
+                uploadForm.addEventListener('submit', function (e) {
+                    const isFinalChecked = document.getElementById('isFinal').checked;
+                    if (isFinalChecked) {
+                        const confirmSubmit = confirm('CẢNH BÁO: Bạn đang chọn nộp "Bản chính thức". Sau khi nộp, bạn sẽ không thể chỉnh sửa hoặc nộp lại file khác cho đề tài này. Bạn có chắc chắn muốn tiếp tục?');
+                        if (!confirmSubmit) {
+                            e.preventDefault();
+                        }
+                    }
+                });
+            }
+        });
+
+        // 3. Điều hướng Sidebar
+        document.querySelectorAll('.nav-item').forEach((item) => {
+            item.addEventListener('click', function () {
+                const text = this.innerText.trim();
+                if (text === 'Đăng ký đề tài') {
+                    window.location.href = '/student/page';
+                }
+                else if (text === 'Nộp luận văn') {
+                    window.location.href = '/student/upload-thesis';
+                }
+                else if (text === 'Lịch bảo vệ') {
+                    window.location.href = '/student/available-schedules';
+                }
+                else if (text === 'Giấy biên nhận') {
+                    window.location.href = '/student/receipts';
+                }
+                else if (text === 'Đăng xuất') {
+                    if (confirm('Bạn có chắc chắn muốn đăng xuất?')) {
+                        window.location.href = '/logout';
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

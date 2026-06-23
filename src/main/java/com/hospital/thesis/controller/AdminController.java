@@ -40,10 +40,10 @@ public class AdminController {
     private final ResearchProposalRepository researchProposalRepository;
 
     public AdminController(UserRepository userRepository,
-                           StudentRepository studentRepository,
-                           LecturerRepository lecturerRepository,
-                           AdminDepartmentRepository adminDepartmentRepository,
-                           ResearchProposalRepository researchProposalRepository) {
+            StudentRepository studentRepository,
+            LecturerRepository lecturerRepository,
+            AdminDepartmentRepository adminDepartmentRepository,
+            ResearchProposalRepository researchProposalRepository) {
         this.userRepository = userRepository;
         this.studentRepository = studentRepository;
         this.lecturerRepository = lecturerRepository;
@@ -51,7 +51,7 @@ public class AdminController {
         this.researchProposalRepository = researchProposalRepository;
     }
 
-    @GetMapping({"/dashboard", "/users"})
+    @GetMapping({ "/dashboard", "/users" })
     public String userManagement(HttpSession session, Model model) {
         if (!isAdmin(session)) {
             return "redirect:/login";
@@ -70,29 +70,29 @@ public class AdminController {
     @PostMapping("/users")
     @Transactional
     public String createUser(@RequestParam String userName,
-                             @RequestParam String userPassword,
-                             @RequestParam User.Role userRole,
-                             @RequestParam(required = false) String studentFullName,
-                             @RequestParam(required = false) Integer studentYear,
-                             @RequestParam(required = false) String faculty,
-                             @RequestParam(required = false) String university,
-                             @RequestParam(required = false) String studentPhoneNumber,
-                             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateOfBirth,
-                             @RequestParam(required = false) String studentAddress,
-                             @RequestParam(required = false) String lecturerFullName,
-                             @RequestParam(required = false) String lecturerEmail,
-                             @RequestParam(required = false) String academicRank,
-                             @RequestParam(required = false) String department,
-                             @RequestParam(required = false) String lecturerPhoneNumber,
-                             @RequestParam(required = false) String specialization,
-                             @RequestParam(required = false) String departmentName,
-                             @RequestParam(required = false) String adminEmail,
-                             @RequestParam(required = false) String adminPhoneNumber,
-                             @RequestParam(required = false) String adminAddress,
-                             @RequestParam(required = false) Integer establishedYear,
-                             @RequestParam(required = false) String descriptions,
-                             HttpSession session,
-                             RedirectAttributes redirectAttributes) {
+            @RequestParam String userPassword,
+            @RequestParam User.Role userRole,
+            @RequestParam(required = false) String studentFullName,
+            @RequestParam(required = false) Integer studentYear,
+            @RequestParam(required = false) String faculty,
+            @RequestParam(required = false) String university,
+            @RequestParam(required = false) String studentPhoneNumber,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateOfBirth,
+            @RequestParam(required = false) String studentAddress,
+            @RequestParam(required = false) String lecturerFullName,
+            @RequestParam(required = false) String lecturerEmail,
+            @RequestParam(required = false) String academicRank,
+            @RequestParam(required = false) String department,
+            @RequestParam(required = false) String lecturerPhoneNumber,
+            @RequestParam(required = false) String specialization,
+            @RequestParam(required = false) String departmentName,
+            @RequestParam(required = false) String adminEmail,
+            @RequestParam(required = false) String adminPhoneNumber,
+            @RequestParam(required = false) String adminAddress,
+            @RequestParam(required = false) Integer establishedYear,
+            @RequestParam(required = false) String descriptions,
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
         if (!isAdmin(session)) {
             return "redirect:/login";
         }
@@ -147,7 +147,8 @@ public class AdminController {
             redirectAttributes.addFlashAttribute("success", "Tạo tài khoản thành công.");
         } catch (DataIntegrityViolationException ex) {
             TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
-            redirectAttributes.addFlashAttribute("error", "Không thể tạo tài khoản. Vui lòng kiểm tra các trường bắt buộc hoặc email bị trùng.");
+            redirectAttributes.addFlashAttribute("error",
+                    "Không thể tạo tài khoản. Vui lòng kiểm tra các trường bắt buộc hoặc email bị trùng.");
         }
 
         return "redirect:/admin/users";
@@ -156,8 +157,8 @@ public class AdminController {
     @PostMapping("/users/delete")
     @Transactional
     public String deleteUser(@RequestParam Integer userID,
-                             HttpSession session,
-                             RedirectAttributes redirectAttributes) {
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
         User currentUser = (User) session.getAttribute("currentUser");
         if (currentUser == null || currentUser.getUserRole() != User.Role.admin) {
             return "redirect:/login";
@@ -184,22 +185,55 @@ public class AdminController {
     }
 
     @GetMapping("/proposals")
-    public String proposalManagement(HttpSession session, Model model) {
+    public String listProposals(
+            @RequestParam(value = "studentName", required = false) String studentName,
+            @RequestParam(value = "lecturerName", required = false) String lecturerName,
+            @RequestParam(value = "proposalStatus", required = false) String proposalStatusStr,
+            @RequestParam(value = "originalStatus", required = false) String originalStatusStr,
+            HttpSession session, // Bổ sung tham số session ở đây để kiểm tra quyền
+            Model model) {
+
         if (!isAdmin(session)) {
             return "redirect:/login";
         }
 
-        model.addAttribute("proposals", researchProposalRepository.findAll(Sort.by(Sort.Direction.DESC, "submittedAt")));
-        model.addAttribute("originalStatuses", ResearchProposal.OriginalDocumentStatus.values());
+        // Chuyển đổi String sang Enum an toàn, nếu chuỗi rỗng "" thì gán null để JPQL nhận diện chính xác
+        ResearchProposal.ProposalStatus proposalStatus = null;
+        if (proposalStatusStr != null && !proposalStatusStr.trim().isEmpty()) {
+            proposalStatus = ResearchProposal.ProposalStatus.valueOf(proposalStatusStr);
+        }
+
+        ResearchProposal.OriginalDocumentStatus originalStatus = null;
+        if (originalStatusStr != null && !originalStatusStr.trim().isEmpty()) {
+            originalStatus = ResearchProposal.OriginalDocumentStatus.valueOf(originalStatusStr);
+        }
+
+        // Thực hiện tìm kiếm với các tham số đã chuẩn hóa
+        List<ResearchProposal> proposals = researchProposalRepository.findAdminProposalsByFilters(
+                studentName,
+                lecturerName,
+                proposalStatus,
+                originalStatus,
+                Sort.by(Sort.Direction.DESC, "proposalID")
+        );
+
+        model.addAttribute("proposals", proposals);
+
+        // Giữ lại giá trị hiển thị trên Form giao diện (gửi lại đúng chuỗi ban đầu để khớp thẻ select)
+        model.addAttribute("paramStudentName", studentName);
+        model.addAttribute("paramLecturerName", lecturerName);
+        model.addAttribute("paramProposalStatus", proposalStatusStr);
+        model.addAttribute("paramOriginalStatus", originalStatusStr);
+
         return "admin/proposal-management";
     }
 
     @PostMapping("/proposals/original-status")
     @Transactional
     public String updateOriginalStatus(@RequestParam Integer proposalID,
-                                       @RequestParam ResearchProposal.OriginalDocumentStatus originalDocumentStatus,
-                                       HttpSession session,
-                                       RedirectAttributes redirectAttributes) {
+            @RequestParam ResearchProposal.OriginalDocumentStatus originalDocumentStatus,
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
         if (!isAdmin(session)) {
             return "redirect:/login";
         }
@@ -238,7 +272,8 @@ public class AdminController {
                 contact = lecturer.getEmail();
             }
         } else if (user.getUserRole() == User.Role.admin) {
-            AdminDepartment adminDepartment = adminDepartmentRepository.findByUser_UserID(user.getUserID()).orElse(null);
+            AdminDepartment adminDepartment = adminDepartmentRepository.findByUser_UserID(user.getUserID())
+                    .orElse(null);
             if (adminDepartment != null) {
                 displayName = adminDepartment.getDepartmentName();
                 contact = adminDepartment.getEmail();
@@ -259,7 +294,7 @@ public class AdminController {
         private final boolean active;
 
         public AccountView(Integer userID, String userName, User.Role userRole, String displayName,
-                           String contact, LocalDateTime createdAt, boolean active) {
+                String contact, LocalDateTime createdAt, boolean active) {
             this.userID = userID;
             this.userName = userName;
             this.userRole = userRole;

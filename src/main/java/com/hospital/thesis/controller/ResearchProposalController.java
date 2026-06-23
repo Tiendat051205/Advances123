@@ -31,7 +31,7 @@ public class ResearchProposalController {
     public String submitProposal(
             @RequestParam String tenDeTai,
             @RequestParam String loaiDeTai,
-            @RequestParam String giangVien,
+            @RequestParam Integer giangVienId, // Thay đổi: nhận ID thay vì tên
             @RequestParam String khoaPhong,
             @RequestParam String diaDiem,
             @RequestParam String doiTuong,
@@ -53,9 +53,9 @@ public class ResearchProposalController {
         Student student = studentRepository.findByUser_UserID(currentUser.getUserID())
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy thông tin học viên"));
 
-        // Tìm Lecturer theo tên (cần điều chỉnh theo database của bạn)
-        Lecturer lecturer = lecturerRepository.findByFullNameContaining(giangVien)
-                .stream().findFirst().orElse(null);
+        // Tìm Lecturer chính xác bằng ID
+        Lecturer lecturer = lecturerRepository.findById(giangVienId)
+                .orElseThrow(() -> new RuntimeException("Giảng viên không tồn tại"));
 
         // Lấy department mặc định (có thể cho phép chọn sau)
         AdminDepartment department = departmentRepository.findById(1).orElse(null);
